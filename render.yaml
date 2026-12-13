@@ -1,20 +1,16 @@
-# Render Blueprint: free client demo (database + API + website).
-# Render dashboard -> New -> Blueprint -> pick this repository. Render asks for the values marked sync: false.
+# Render Blueprint: free client demo (API + website). The database is Neon (free Postgres, neon.tech).
+# Render dashboard -> New -> Blueprint -> pick this repository. Render asks for the values marked sync: false:
+#   DATABASE_URL   Neon connection string (Dashboard -> Connect, the non-pooled one), postgresql://...?sslmode=require
+#   ADMIN_PASSWORD password for the admin login (prabhalandmarks@gmail.com)
+#   BREVO_API_KEY  Brevo -> SMTP & API -> API keys (emails go over HTTPS, Render blocks SMTP ports on free plans)
 #
-# Free-plan limits (render.com/docs/free):
-#  - the API sleeps after 15 minutes without visitors; the next visit waits about a minute
-#  - the free database is deleted 30 days after creation (+14 days grace) and has no backups
-#  - outbound email ports are blocked, so emails are skipped (enquiries are still saved in Admin)
-#  - the disk is wiped on restart; uploaded photos are kept as copies in the database (render profile)
+# Free-plan limits:
+#  - the API sleeps after 15 minutes without visitors; the next visit waits 1-3 minutes
+#  - Neon free: 0.5 GB storage, the database pauses when idle and wakes in about a second
+#  - the Render disk is wiped on restart; uploaded photos are kept as copies in the database (render profile)
 #
 # If Render gives the services different addresses than below (name already taken),
 # update FRONTEND_URL / CORS_ORIGINS / VITE_SITE_URL and the rewrite destinations to match.
-
-databases:
-  - name: prabha-db
-    plan: free
-    databaseName: prabha
-    user: prabha
 
 services:
   # ---------------------------------------------------------------- Spring Boot API
@@ -28,9 +24,9 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: prod,render
       - key: DATABASE_URL
-        fromDatabase:
-          name: prabha-db
-          property: connectionString
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_EMAIL

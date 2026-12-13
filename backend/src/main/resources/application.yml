@@ -96,6 +96,8 @@ app:
   mail:
     from: ${MAIL_FROM:no-reply@prabhalandmarks.com}
     from-name: Prabha Landmarks
+    # Brevo HTTPS API key (free plan, 300 emails/day). When set it is used instead of SMTP.
+    brevo-api-key: ${BREVO_API_KEY:}
   storage:
     dir: ${STORAGE_DIR:./uploads}
     max-file-size-bytes: 10485760

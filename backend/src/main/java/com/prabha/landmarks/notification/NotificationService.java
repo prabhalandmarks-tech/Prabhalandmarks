@@ -42,12 +42,15 @@ public class NotificationService {
     private final String smtpHost;
     private final TransactionTemplate tx;
     private final com.prabha.landmarks.user.UserRepository users;
+    private final BrevoSender brevo;
 
     public NotificationService(ObjectProvider<JavaMailSender> mailSender, EnquiryRepository enquiries,
                                NotificationLogRepository logs, SettingsService settings, TaxonomyService taxonomy,
                                AppProperties props, @Value("${spring.mail.host:}") String smtpHost,
-                               PlatformTransactionManager txManager, com.prabha.landmarks.user.UserRepository users) {
+                               PlatformTransactionManager txManager, com.prabha.landmarks.user.UserRepository users,
+                               BrevoSender brevo) {
         this.users = users;
+        this.brevo = brevo;
         this.tx = new TransactionTemplate(txManager);
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.mailSender = mailSender;
@@ -58,11 +61,12 @@ public class NotificationService {
         this.props = props;
         this.smtpHost = smtpHost;
         if (!isConfigured()) {
-            log.warn("SMTP is not configured (SMTP_HOST). Enquiry emails will be marked SKIPPED; enquiries are still saved.");
+            log.warn("Email is not configured (BREVO_API_KEY or SMTP_HOST). Enquiry emails will be marked SKIPPED; enquiries are still saved.");
         }
     }
 
     public boolean isConfigured() {
+        if (brevo.enabled()) return true;
         return smtpHost != null && !smtpHost.isBlank() && mailSender.getIfAvailable() != null;
     }
 
@@ -152,6 +156,11 @@ public class NotificationService {
             new org.springframework.core.io.ClassPathResource("mail/logo.png");
 
     private void send(String to, EmailTemplates.Email mail, String replyTo) throws Exception {
+        if (brevo.enabled()) {
+            brevo.send(props.mail().from(), props.mail().fromName(), to, replyTo,
+                    mail.subject(), mail.html(), EmailTemplates.plainText(mail.html()));
+            return;
+        }
         JavaMailSender sender = mailSender.getObject();
         MimeMessage msg = sender.createMimeMessage();
         MimeMessageHelper h = new MimeMessageHelper(msg, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED, StandardCharsets.UTF_8.name());

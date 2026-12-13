@@ -10,6 +10,8 @@ if [ -n "${DATABASE_URL:-}" ] && [ -z "${SPRING_DATASOURCE_URL:-}" ]; then
   db="${hostdb#*/}"
   query=""
   case "$db" in *\?*) query="?${db#*\?}"; db="${db%%\?*}" ;; esac
+  # Neon adds channel_binding=require, which the Java driver spells differently; sslmode is enough
+  query=$(printf '%s' "$query" | sed -e 's/[?&]channel_binding=[^&]*//' -e 's/^&/?/')
   case "$hostport" in *:*) ;; *) hostport="$hostport:5432" ;; esac
   export SPRING_DATASOURCE_URL="jdbc:postgresql://$hostport/$db$query"
   export SPRING_DATASOURCE_USERNAME="${creds%%:*}"
