@@ -3,7 +3,7 @@
  * Copyright (c) 2025-2026 Lankalapalli Veera Venkata Nagendra. All rights reserved.
  * Developer: flashdeveloper8@gmail.com | https://www.linkedin.com/in/flash-developer | WhatsApp +91 99665 90280
  */
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -160,19 +160,31 @@ function FeaturedRail({ division }: { division: Division }) {
   )
 }
 
-/** One-tap searches under the hero. Localities come from live listings. */
-function QuickSearches({ locations }: { locations: { locality: string }[] }) {
-  const chips = [
-    { l: 'Ready to move', to: '/sales?category=RESIDENTIAL&constructionStatus=READY_TO_MOVE' },
-    { l: 'Plots under ₹50 L', to: '/sales?category=RESIDENTIAL&types=OPEN_PLOT&maxPrice=5000000' },
-    { l: '2 BHK for rent', to: '/rentals?category=RESIDENTIAL&bedrooms=2' },
-    { l: 'Offices for rent', to: '/rentals?category=COMMERCIAL&types=OFFICE_SPACE' },
-    ...locations.slice(0, 2).map((x) => ({ l: `Homes in ${x.locality}`, to: `/sales?location=${encodeURIComponent(x.locality)}` })),
-  ]
+/** One-tap searches under the hero, matching the Buy / Rent tab. Localities come from live listings. */
+function QuickSearches({ locations, division }: { locations: { locality: string }[]; division: Division }) {
+  const near = locations.slice(0, 3)
+  const chips =
+    division === 'SALES'
+      ? [
+          { l: 'Ready to move', to: '/sales?category=RESIDENTIAL&constructionStatus=READY_TO_MOVE' },
+          { l: '3 BHK homes', to: '/sales?category=RESIDENTIAL&bedrooms=3' },
+          { l: 'Plots under ₹50 L', to: '/sales?category=RESIDENTIAL&types=OPEN_PLOT&maxPrice=5000000' },
+          { l: 'Villas', to: '/sales?category=RESIDENTIAL&types=VILLA' },
+          { l: 'Commercial for sale', to: '/sales?category=COMMERCIAL' },
+          ...near.map((x) => ({ l: `Buy in ${x.locality}`, to: `/sales?location=${encodeURIComponent(x.locality)}` })),
+        ]
+      : [
+          { l: '2 BHK for rent', to: '/rentals?category=RESIDENTIAL&bedrooms=2' },
+          { l: 'Fully furnished', to: '/rentals?category=RESIDENTIAL&furnishing=FULLY_FURNISHED' },
+          { l: 'Under ₹25,000/month', to: '/rentals?category=RESIDENTIAL&maxPrice=25000' },
+          { l: 'Offices for rent', to: '/rentals?category=COMMERCIAL&types=OFFICE_SPACE' },
+          { l: 'Shops for rent', to: '/rentals?category=COMMERCIAL&types=SHOP' },
+          ...near.map((x) => ({ l: `Rent in ${x.locality}`, to: `/rentals?location=${encodeURIComponent(x.locality)}` })),
+        ]
   return (
-    <div className="mt-4 flex max-w-[860px] gap-2 overflow-x-auto pb-1 no-scrollbar">
+    <div key={division} className="mt-4 flex max-w-[860px] animate-fade-up gap-2 overflow-x-auto pb-1 no-scrollbar">
       <span className="hidden shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/60 sm:flex">
-        <Sparkles className="h-3.5 w-3.5 text-gold-400" /> Popular
+        <Sparkles className="h-3.5 w-3.5 text-gold-400" /> {division === 'SALES' ? 'Popular to buy' : 'Popular to rent'}
       </span>
       {chips.map((c) => (
         <Link key={c.to} to={c.to} className="shrink-0 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur transition hover:border-gold-400 hover:bg-white/20 hover:text-white">
@@ -190,6 +202,7 @@ export default function Home() {
   const locations = meta?.stats.locations ?? []
   const whatsapp = meta?.contact?.whatsapp_number?.replace(/\D/g, '')
   const phone = meta?.contact?.contact_phone
+  const [heroDivision, setHeroDivision] = useState<Division>('SALES')
 
   return (
     <>
@@ -218,8 +231,8 @@ export default function Home() {
             </p>
           </div>
           <div className="mt-7 animate-fade-up [animation-delay:120ms]">
-            <HeroSearch />
-            <QuickSearches locations={locations} />
+            <HeroSearch division={heroDivision} onDivisionChange={setHeroDivision} />
+            <QuickSearches locations={locations} division={heroDivision} />
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-white/75">
             <span className="flex items-center gap-2">

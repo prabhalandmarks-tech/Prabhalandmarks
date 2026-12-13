@@ -50,10 +50,15 @@ export function useLocationSuggest(q: string) {
   return items
 }
 
-export function HeroSearch() {
+export function HeroSearch({ division: controlled, onDivisionChange }: { division?: Division; onDivisionChange?: (d: Division) => void } = {}) {
   const nav = useNavigate()
   const { data: meta } = useMeta()
-  const [division, setDivision] = useState<Division>('SALES')
+  const [own, setOwn] = useState<Division>('SALES')
+  const division = controlled ?? own
+  const setDivision = (d: Division) => {
+    setOwn(d)
+    onDivisionChange?.(d)
+  }
   const [location, setLocation] = useState('')
   const [type, setType] = useState('')
   const [budget, setBudget] = useState('')
