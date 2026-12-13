@@ -1,3 +1,8 @@
+/*
+ * Prabha Landmarks - property sales & rentals platform
+ * Copyright (c) 2025-2026 Lankalapalli Veera Venkata Nagendra. All rights reserved.
+ * Developer: flashdeveloper8@gmail.com | https://www.linkedin.com/in/flash-developer | WhatsApp +91 99665 90280
+ */
 import { Link } from 'react-router-dom'
 import { Mail, MapPin, Phone, Clock } from 'lucide-react'
 import { Logo } from './Logo'
@@ -111,6 +116,7 @@ export function Footer() {
             <Link to="/terms" className="hover:text-white">Terms</Link>
           </div>
         </div>
+        <DeveloperCredit />
       </div>
     </footer>
   )
@@ -134,8 +140,8 @@ function SearchGroup({ title, links }: { title: string; links: { to: string; l: 
 }
 
 const SOCIAL = [
-  { k: 'instagram_url', label: 'Instagram', d: 'M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8Zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Zm5.1-9.4a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z' },
   { k: 'facebook_url', label: 'Facebook', d: 'M13.5 21.9v-7.7h2.6l.4-3h-3V9.3c0-.9.3-1.5 1.5-1.5h1.6V5.1c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6v7.7C5.6 21.2 2 17 2 12 2 6.5 6.5 2 12 2s10 4.5 10 10c0 5-3.6 9.2-8.5 9.9Z' },
+  { k: 'instagram_url', label: 'Instagram', d: 'M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8Zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Zm5.1-9.4a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z' },
   { k: 'youtube_url', label: 'YouTube', d: 'M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3-5.2 3Z' },
 ]
 
@@ -143,7 +149,9 @@ function SocialLinks({ c }: { c: Record<string, string> }) {
   const items = SOCIAL.filter((s) => c[s.k])
   if (!items.length) return null
   return (
-    <div className="mt-6 flex gap-3">
+    <div className="mt-7">
+      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/45">Follow us</p>
+      <div className="mt-3 flex gap-3">
       {items.map((s) => (
         <a
           key={s.k}
@@ -151,13 +159,44 @@ function SocialLinks({ c }: { c: Record<string, string> }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Prabha Landmarks on ${s.label}`}
-          className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-gold-400 hover:text-gold-400"
+          title={s.label}
+          className="grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-gold-400 hover:bg-gold-500 hover:text-ink-950"
         >
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
             <path d={s.d} />
           </svg>
         </a>
       ))}
+      </div>
     </div>
   )
+}
+
+/** A quiet developer credit under the footer. */
+export function DeveloperCredit({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={compact ? 'text-[10.5px] leading-relaxed text-muted' : 'border-t border-white/5 bg-black/20'}>
+      <div className={compact ? '' : 'container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-3 text-[11px] text-white/35'}>
+        <span>
+          Designed &amp; developed by{' '}
+          <a href={DEV.whatsapp} target="_blank" rel="noopener noreferrer" className={compact ? 'font-semibold text-ink-800 hover:underline' : 'font-semibold text-white/60 hover:text-gold-400'}>
+            {DEV.name}
+          </a>
+        </span>
+        {!compact && (
+          <span className="flex items-center gap-2">
+            <a href={DEV.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp the developer" className="hover:text-gold-400">WhatsApp</a>
+            <span aria-hidden>·</span>
+            <a href={DEV.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Developer on LinkedIn" className="hover:text-gold-400">LinkedIn</a>
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const DEV = {
+  name: 'L V V Nagendra',
+  whatsapp: 'https://wa.me/919966590280',
+  linkedin: 'https://www.linkedin.com/in/flash-developer',
 }

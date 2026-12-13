@@ -1,3 +1,8 @@
+/*
+ * Prabha Landmarks - property sales & rentals platform
+ * Copyright (c) 2025-2026 Lankalapalli Veera Venkata Nagendra. All rights reserved.
+ * Developer: flashdeveloper8@gmail.com | https://www.linkedin.com/in/flash-developer | WhatsApp +91 99665 90280
+ */
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -20,6 +25,7 @@ import {
   KeyRound,
 } from 'lucide-react'
 import { HeroSearch } from '../components/HeroSearch'
+import { Reveal } from '../components/Reveal'
 import { PropertyCard, PropertyCardSkeleton } from '../components/PropertyCard'
 import { SmartImage } from '../components/ui'
 import { useMeta, useProperties } from '../lib/queries'
@@ -105,7 +111,7 @@ function Section({
   className?: string
 }) {
   return (
-    <section className={`container-x py-14 sm:py-20 ${className}`}>
+    <Reveal as="section" className={`container-x py-14 sm:py-20 ${className}`}>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
         <div>
           {division ? <DivisionMark division={division} /> : <p className="eyebrow">{eyebrow}</p>}
@@ -114,7 +120,7 @@ function Section({
         {action}
       </div>
       {children}
-    </section>
+    </Reveal>
   )
 }
 
@@ -261,7 +267,7 @@ export default function Home() {
       </Section>
 
       {/* ------------------------------------------------------- DIVISIONS */}
-      <section className="container-x pb-14 sm:pb-20">
+      <Reveal as="section" className="container-x pb-14 sm:pb-20">
         <div className="grid gap-5 md:grid-cols-2">
           {[
             {
@@ -301,7 +307,7 @@ export default function Home() {
             </Link>
           ))}
         </div>
-      </section>
+      </Reveal>
 
       {/* ------------------------------------------------------- CATEGORIES */}
       <div className="bg-sand/60">
@@ -355,7 +361,7 @@ export default function Home() {
       )}
 
       {/* ---------------------------------------------------------- WHY US */}
-      <section className="bg-ink-950 text-white">
+      <Reveal as="section" className="bg-ink-950 text-white">
         <div className="container-x grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-2">
           <div className="relative">
             <SmartImage src={img(U('1600607687939-ce8a6c25118c'), 1100)} alt="Premium interior" className="aspect-[4/5] w-full rounded-3xl object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
@@ -392,7 +398,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal>
 
       {/* ---------------------------------------------------- HOW IT WORKS */}
       <Section eyebrow="How it works" title="From search to keys in three steps">
@@ -443,7 +449,7 @@ export default function Home() {
       </div>
 
       {/* ------------------------------------------------------------- CTA */}
-      <section className="container-x pt-16 sm:pt-24">
+      <Reveal as="section" className="container-x pt-16 sm:pt-24">
         <div className="relative isolate overflow-hidden rounded-3xl bg-ink-900 px-6 py-12 text-white sm:px-14 sm:py-16">
           <SmartImage src="/images/office-space.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" />
           <div className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-gold-500/25 blur-3xl" />
@@ -476,7 +482,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal>
     </>
   )
 }

@@ -8,3 +8,4 @@ backups/
 .claude/
 frontend/node_modules/
 *.dump
+.local-staff-login.txt

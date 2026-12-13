@@ -1,3 +1,8 @@
+/*
+ * Prabha Landmarks - property sales & rentals platform
+ * Copyright (c) 2025-2026 Lankalapalli Veera Venkata Nagendra. All rights reserved.
+ * Developer: flashdeveloper8@gmail.com | https://www.linkedin.com/in/flash-developer | WhatsApp +91 99665 90280
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Grid2x2, X } from 'lucide-react'

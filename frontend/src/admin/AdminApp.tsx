@@ -1,3 +1,8 @@
+/*
+ * Prabha Landmarks - property sales & rentals platform
+ * Copyright (c) 2025-2026 Lankalapalli Veera Venkata Nagendra. All rights reserved.
+ * Developer: flashdeveloper8@gmail.com | https://www.linkedin.com/in/flash-developer | WhatsApp +91 99665 90280
+ */
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -27,6 +32,7 @@ import { useAuth } from '../lib/auth'
 import { api, errorMessage } from '../lib/api'
 import type { User } from '../lib/types'
 import { Logo } from '../components/Logo'
+import { DeveloperCredit } from '../components/Footer'
 import { Drawer, Spinner } from '../components/ui'
 import { cn } from '../lib/format'
 
@@ -136,6 +142,11 @@ function Shell() {
           <ChevronsLeft className={cn('h-4 w-4 transition', collapsed && 'rotate-180')} />
           {!collapsed && 'Collapse'}
         </button>
+        {!collapsed && (
+          <div className="border-t border-line px-5 py-3">
+            <DeveloperCredit compact />
+          </div>
+        )}
       </aside>
 
       <Drawer open={mobile} onClose={() => setMobile(false)} side="left">
@@ -325,29 +336,57 @@ function AdminLogin() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-screen bg-ivory lg:grid-cols-[1.05fr_1fr]">
+      {/* brand panel */}
       <div className="relative hidden overflow-hidden bg-ink-950 lg:block">
-        <img src="/images/apartment-night.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/30 to-ink-950/40" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Logo variant="light" className="h-11" />
-          <div>
+        <img src="/images/apartment-night.webp" alt="" className="login-kenburns absolute inset-0 h-full w-full object-cover opacity-50" />
+        <div className="absolute inset-0 bg-gradient-to-br from-ink-950/90 via-ink-950/55 to-ink-900/80" />
+        <div className="pointer-events-none absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-gold-500/20 blur-3xl" />
+        <div className="relative flex h-full flex-col justify-between p-12 xl:p-16 text-white">
+          <Logo variant="light" className="h-12 animate-fade-up" />
+          <div className="max-w-lg animate-fade-up [animation-delay:120ms]">
             <p className="eyebrow">Prabha Landmarks Console</p>
-            <h1 className="mt-4 max-w-md text-5xl font-medium leading-[1.08]">Manage every landmark from one place.</h1>
-            <p className="mt-4 max-w-md text-white/70">Listings, enquiries, customers and approvals for Prabha Sales and Prabha Rentals.</p>
+            <h1 className="mt-5 text-[44px] font-medium leading-[1.08] xl:text-[52px]">
+              Manage every landmark <span className="italic text-gold-400">from one place.</span>
+            </h1>
+            <p className="mt-4 text-[15px] leading-relaxed text-white/70">
+              Listings, enquiries, customers, staff and approvals for Prabha Sales and Prabha Rentals.
+            </p>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+              {[
+                { icon: LayoutDashboard, t: 'Live analytics' },
+                { icon: ClipboardCheck, t: 'Staff approvals' },
+                { icon: MessageSquareText, t: 'Enquiry tracking' },
+              ].map((f, i) => (
+                <li
+                  key={f.t}
+                  className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-sm font-semibold backdrop-blur animate-fade-up"
+                  style={{ animationDelay: `${250 + i * 90}ms` }}
+                >
+                  <f.icon className="h-4 w-4 shrink-0 text-gold-400" /> {f.t}
+                </li>
+              ))}
+            </ul>
           </div>
+          <p className="text-xs text-white/40">© {new Date().getFullYear()} Prabha Landmarks · Secure console · All actions are logged</p>
         </div>
       </div>
-      <div className="flex items-center justify-center bg-ivory p-6">
-        <form onSubmit={submit} className="w-full max-w-sm">
-          <Logo className="mb-10 h-10 lg:hidden" />
-          <h2 className="text-3xl font-medium">Admin & staff sign in</h2>
-          <p className="mt-2 text-sm text-muted">Authorised personnel only. All actions are logged.</p>
-          <label className="mt-8 block">
+
+      {/* sign-in */}
+      <div className="relative flex flex-col items-center justify-center p-6 sm:p-10">
+        <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-gold-100 blur-3xl" />
+        <form onSubmit={submit} className="relative w-full max-w-[420px] animate-fade-up rounded-3xl border border-line bg-white p-7 shadow-lift sm:p-9">
+          <Logo className="mb-8 h-10 lg:hidden" />
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink-900 text-gold-400 shadow-card">
+            <Lock className="h-5 w-5" />
+          </span>
+          <h2 className="mt-5 text-[30px] font-medium leading-tight">Welcome back</h2>
+          <p className="mt-1.5 text-sm text-muted">Sign in to the Prabha Landmarks console. Staff use the email and password given by the admin.</p>
+          <label className="mt-7 block">
             <span className="field-label">Email</span>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <input className="input pl-10" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input className="input pl-10" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             </div>
           </label>
           <label className="mt-4 block">
@@ -362,19 +401,23 @@ function AdminLogin() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted" aria-label="Toggle password visibility">
+              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink-900" aria-label="Toggle password visibility">
                 {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </label>
-          {error && <p className="field-error mt-3">{error}</p>}
-          <button className="btn-primary mt-6 w-full py-3.5" disabled={busy}>
+          {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
+          <button className="btn-primary mt-6 w-full py-3.5 text-[15px]" disabled={busy}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" />} Sign in
           </button>
-          <Link to="/" className="mt-6 block text-center text-sm text-muted hover:text-ink-900">
-            ← Back to website
-          </Link>
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-muted">
+            <Lock className="h-3 w-3" /> Authorised personnel only. All actions are logged.
+          </p>
         </form>
+        <Link to="/" className="relative mt-6 text-sm font-medium text-muted hover:text-ink-900">
+          ← Back to website
+        </Link>
+        <div className="relative mt-8 text-center"><DeveloperCredit compact /></div>
       </div>
     </div>
   )

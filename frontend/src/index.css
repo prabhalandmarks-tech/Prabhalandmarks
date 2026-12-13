@@ -1,3 +1,8 @@
+/*
+ * Prabha Landmarks - property sales & rentals platform
+ * Copyright (c) 2025-2026 Lankalapalli Veera Venkata Nagendra. All rights reserved.
+ * Developer: flashdeveloper8@gmail.com | https://www.linkedin.com/in/flash-developer | WhatsApp +91 99665 90280
+ */
 @import "tailwindcss";
 
 @theme {
@@ -118,4 +123,16 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 
   .prose-pl p { @apply mb-3 leading-relaxed text-ink-800/85; }
+}
+
+/* slow zoom on the console sign-in photo */
+.login-kenburns { animation: kenburns 24s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+/* scroll reveal (see components/Reveal.tsx) */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .55s cubic-bezier(.2,.7,.2,1), transform .55s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .login-kenburns { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
 }
