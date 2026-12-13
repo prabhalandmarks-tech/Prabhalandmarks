@@ -20,6 +20,7 @@ services:
     name: prabha-api
     runtime: docker
     plan: free
+    region: singapore   # next to the Neon database (AWS Singapore), close to India
     rootDir: backend
     healthCheckPath: /api/public/meta
     domains:
