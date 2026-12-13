@@ -15,6 +15,7 @@ import {
   Loader2,
   LogOut,
   Menu,
+  MessageSquareQuote,
   MessageSquareText,
   ScrollText,
   Settings,
@@ -46,6 +47,7 @@ const SettingsPage = lazy(() => import('./Settings'))
 const Activity = lazy(() => import('./Activity'))
 const Approvals = lazy(() => import('./Approvals'))
 const StaffPage = lazy(() => import('./Staff'))
+const ReviewsPage = lazy(() => import('./Reviews'))
 const MyAccount = lazy(() => import('./Settings').then((m) => ({ default: () => <div className="max-w-3xl"><m.ChangePassword /></div> })))
 
 type NavItem = { to: string; label: string; icon: typeof Building2; end?: boolean; match?: string; badge?: 'approvals' }
@@ -82,6 +84,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin/enquiries', label: 'Enquiries', icon: MessageSquareText },
       { to: '/admin/users', label: 'Users', icon: Users },
+      { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote },
     ],
   },
   {
@@ -182,6 +185,7 @@ function Shell() {
               <Route path="properties/:id/edit" element={<PropertyWizard />} />
               <Route path="enquiries" element={<Enquiries />} />
               <Route path="users" element={<UsersPage />} />
+              <Route path="reviews" element={<ReviewsPage />} />
               <Route path="categories" element={<Catalog />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="activity" element={<Activity />} />

@@ -28,7 +28,8 @@ import { HeroSearch } from '../components/HeroSearch'
 import { Reveal } from '../components/Reveal'
 import { PropertyCard, PropertyCardSkeleton } from '../components/PropertyCard'
 import { SmartImage } from '../components/ui'
-import { useMeta, useProperties } from '../lib/queries'
+import { RecentDeals } from '../components/RecentDeals'
+import { useMeta, useProperties, useReviews } from '../lib/queries'
 import { img } from '../lib/format'
 import type { Division } from '../lib/types'
 import { usePageMeta } from '../lib/seo'
@@ -68,6 +69,61 @@ const TESTIMONIALS = [
     body: 'We needed 80 seats in two weeks. They found a plug-and-play floor and negotiated a lock-in that suited our growth.',
   },
 ]
+
+/**
+ * "What our customers say": real reviews from the admin panel (reviews for the selected tab first),
+ * with the average rating. Shows the sample stories until the first real review is added.
+ */
+function CustomerStories({ division }: { division: Division }) {
+  const { data } = useReviews()
+  const real = data?.items ?? []
+  const stories = real.length
+    ? [...real].sort((a, b) => Number(b.division === division) - Number(a.division === division)).slice(0, 6)
+        .map((r) => ({ key: String(r.id), name: r.customerName, role: r.dealLabel ?? '', body: r.body, rating: r.rating }))
+    : TESTIMONIALS.map((t) => ({ key: t.name, ...t, rating: 5 }))
+
+  return (
+    <div className="bg-sand/60">
+      <Section eyebrow="Satisfied customers" title="What our customers say">
+        {real.length > 0 && (
+          <div className="-mt-4 mb-8 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-4xl font-semibold text-ink-900">{data!.average.toFixed(1)}</span>
+            <span>
+              <span className="flex gap-0.5 text-gold-500">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className={`h-4 w-4 ${i < Math.round(data!.average) ? 'fill-current' : 'text-line'}`} />
+                ))}
+              </span>
+              <span className="text-sm text-muted">from {data!.total} verified {data!.total === 1 ? 'review' : 'reviews'}</span>
+            </span>
+          </div>
+        )}
+        <div className="grid gap-5 md:grid-cols-3">
+          {stories.map((t, i) => (
+            <figure key={t.key} className="flex animate-fade-up flex-col rounded-2xl border border-line bg-white p-7 transition duration-300 hover:-translate-y-1 hover:shadow-lift" style={{ animationDelay: `${Math.min(i, 5) * 80}ms` }}>
+              <Quote className="h-8 w-8 text-gold-400" />
+              <div className="mt-3 flex gap-0.5 text-gold-500">
+                {Array.from({ length: 5 }).map((_, j) => (
+                  <Star key={j} className={`h-4 w-4 ${j < t.rating ? 'fill-current' : 'text-line'}`} />
+                ))}
+              </div>
+              <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ink-800">{t.body}</blockquote>
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-line pt-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-900 font-semibold text-gold-400">
+                  {t.name.charAt(0)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{t.name}</span>
+                  <span className="block text-xs text-muted">{t.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Section>
+    </div>
+  )
+}
 
 /** The division name as a bold brand mark: navy icon tile, "Prabha" + gold division word, tagline. */
 function DivisionMark({ division }: { division: Division }) {
@@ -257,6 +313,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ------------------------- TRACK RECORD (recently sold / rented out) */}
+      <RecentDeals division={heroDivision} />
+
       {/* ------------------------------------- FEATURED (selected tab first) */}
       {(heroDivision === 'SALES' ? FEATURED : [...FEATURED].reverse()).map((f, i) => (
         <Section
@@ -429,32 +488,7 @@ export default function Home() {
       </Section>
 
       {/* ---------------------------------------------------- TESTIMONIALS */}
-      <div className="bg-sand/60">
-        <Section eyebrow="Customer stories" title="Trusted by families and businesses">
-          <div className="grid gap-5 md:grid-cols-3">
-            {TESTIMONIALS.map((t) => (
-              <figure key={t.name} className="flex flex-col rounded-2xl border border-line bg-white p-7">
-                <Quote className="h-8 w-8 text-gold-400" />
-                <div className="mt-3 flex gap-0.5 text-gold-500">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-current" />
-                  ))}
-                </div>
-                <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ink-800">{t.body}</blockquote>
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-line pt-5">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-ink-900 font-semibold text-gold-400">
-                    {t.name.charAt(0)}
-                  </span>
-                  <span>
-                    <span className="block font-semibold">{t.name}</span>
-                    <span className="text-xs text-muted">{t.role}</span>
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </Section>
-      </div>
+      <CustomerStories division={heroDivision} />
 
       {/* ------------------------------------------------------------- CTA */}
       <Reveal as="section" className="container-x pt-16 sm:pt-24">

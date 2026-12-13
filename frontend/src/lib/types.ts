@@ -312,3 +312,32 @@ export interface Analytics {
   topViewed: { id: number; code: string; title: string; division: Division; locality: string | null; coverImage: string | null; views: number; enquiries: number }[]
   staff: { id: number; name: string; active: boolean; listings: number; published: number; pending: number; rejected: number }[]
 }
+
+/** A listing marked SOLD or RENTED, with when that happened. */
+export interface RecentDeal {
+  property: PropertyCard
+  closedAt: string
+}
+
+export interface RecentDeals {
+  total: number
+  items: RecentDeal[]
+}
+
+export interface Review {
+  id: number
+  customerName: string
+  dealLabel: string | null
+  division: Division | null
+  rating: number
+  body: string
+  propertyCode: string | null
+  published: boolean
+  createdAt: string
+}
+
+export interface PublicReviews {
+  total: number
+  average: number
+  items: Review[]
+}

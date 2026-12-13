@@ -22,6 +22,11 @@ public interface PropertyRepository extends JpaRepository<Property, Long>, JpaSp
 
     Optional<Property> findByCode(String code);
 
+    List<Property> findByDivisionAndStatusAndClosedAtNotNullOrderByClosedAtDesc(Division division, ListingStatus status,
+                                                                             org.springframework.data.domain.Pageable page);
+
+    long countByDivisionAndClosedAtNotNull(Division division);
+
     Optional<Property> findByCodeAndStatus(String code, ListingStatus status);
 
     long countByDivision(Division division);

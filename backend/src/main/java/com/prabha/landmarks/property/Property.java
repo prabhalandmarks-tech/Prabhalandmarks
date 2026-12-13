@@ -39,6 +39,8 @@ public class Property {
     private String propertyType;
     @Enumerated(EnumType.STRING) private ListingStatus status = ListingStatus.DRAFT;
     @Enumerated(EnumType.STRING) private Availability availability = Availability.AVAILABLE;
+    /** When the listing was marked SOLD or RENTED (null while it is on the market). */
+    private java.time.Instant closedAt;
     private boolean featured;
 
     // location

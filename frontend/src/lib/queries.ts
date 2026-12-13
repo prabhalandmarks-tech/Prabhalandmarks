@@ -6,12 +6,30 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import { useAuth } from './auth'
-import type { Meta, Page, PropertyCard, PropertyDetail } from './types'
+import type { Division, Meta, Page, PropertyCard, PropertyDetail, PublicReviews, RecentDeals } from './types'
 
 export function useMeta() {
   return useQuery({
     queryKey: ['meta'],
     queryFn: () => api<Meta>('/api/public/meta'),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/** Recently sold (SALES) or rented-out (RENTALS) listings. */
+export function useRecentDeals(division: Division) {
+  return useQuery({
+    queryKey: ['recent-deals', division],
+    queryFn: () => api<RecentDeals>('/api/public/recent-deals', { query: { division } as never }),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/** Published customer reviews with the average rating. */
+export function useReviews() {
+  return useQuery({
+    queryKey: ['reviews'],
+    queryFn: () => api<PublicReviews>('/api/public/reviews'),
     staleTime: 5 * 60_000,
   })
 }

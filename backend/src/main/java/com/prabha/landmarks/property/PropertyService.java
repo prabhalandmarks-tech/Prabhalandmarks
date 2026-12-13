@@ -296,9 +296,25 @@ public class PropertyService {
                 || p.getDivision() == Division.RENTALS && availability == Availability.SOLD) {
             throw ApiException.badRequest("INVALID_AVAILABILITY", "This availability does not apply to the division");
         }
-        p.setAvailability(availability);
+        changeAvailability(p, availability);
         audit.log("PROPERTY_AVAILABILITY", "PROPERTY", p.getCode(), availability.name());
         return toDetail(p);
+    }
+
+    /** Sets availability and records when a deal closed (for "Recently sold / rented out"). */
+    private static void changeAvailability(Property p, Availability a) {
+        boolean closed = a == Availability.SOLD || a == Availability.RENTED;
+        if (closed && p.getClosedAt() == null) p.setClosedAt(java.time.Instant.now());
+        if (!closed) p.setClosedAt(null);
+        p.setAvailability(a);
+    }
+
+    /** The latest closed deals of a division that are still published, newest first. */
+    @Transactional(readOnly = true)
+    public List<PropertyDtos.RecentDeal> recentDeals(Division division, int limit) {
+        return repo.findByDivisionAndStatusAndClosedAtNotNullOrderByClosedAtDesc(division, ListingStatus.PUBLISHED,
+                org.springframework.data.domain.PageRequest.of(0, limit)).stream()
+                .map(p -> new PropertyDtos.RecentDeal(toCard(p), p.getClosedAt())).toList();
     }
 
     private void transition(Property p, ListingStatus target) {
@@ -343,7 +359,7 @@ public class PropertyService {
         p.setDivision(r.division());
         p.setCategory(r.category());
         p.setPropertyType(type.code());
-        if (r.availability() != null) p.setAvailability(r.availability());
+        if (r.availability() != null) changeAvailability(p, r.availability());
         if (r.featured() != null && !staff) p.setFeatured(r.featured());
         p.setLocality(trim(r.locality()));
         p.setAddress(trim(r.address()));

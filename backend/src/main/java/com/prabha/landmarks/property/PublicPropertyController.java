@@ -78,6 +78,16 @@ public class PublicPropertyController {
         return service.similar(code, 4);
     }
 
+    /** Recently sold (SALES) or rented-out (RENTALS) listings, to show buyers and tenants a track record. */
+    public record RecentDeals(long total, List<com.prabha.landmarks.property.PropertyDtos.RecentDeal> items) {}
+
+    @GetMapping("/recent-deals")
+    public ResponseEntity<RecentDeals> recentDeals(@RequestParam(defaultValue = "SALES") Division division) {
+        RecentDeals body = cache.get("deals-" + division,
+                () -> new RecentDeals(repo.countByDivisionAndClosedAtNotNull(division), service.recentDeals(division, 10)));
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(60, TimeUnit.SECONDS).cachePublic()).body(body);
+    }
+
     @GetMapping("/meta")
     public ResponseEntity<Meta> meta() {
         Meta meta = cache.get("meta", this::buildMeta);

@@ -45,6 +45,9 @@ public final class PropertyDtos {
     public record CustomFieldValue(String key, String label, CustomFieldDef.FieldType type, String value, String unit) {}
 
     /** Compact listing card. */
+    /** A listing marked SOLD or RENTED, with when that happened. */
+    public record RecentDeal(PropertyCard property, java.time.Instant closedAt) {}
+
     public record PropertyCard(
             Long id, String code, String title, Division division, Category category,
             String propertyType, String propertyTypeLabel,
