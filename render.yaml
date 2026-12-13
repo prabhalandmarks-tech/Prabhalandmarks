@@ -39,10 +39,11 @@ services:
         generateValue: true
       - key: ADMIN_NAME
         value: Super Admin
+      # switch FRONTEND_URL and VITE_SITE_URL to https://prabhalandmarks.com once the domain points here
       - key: FRONTEND_URL
-        value: https://prabhalandmarks.com
+        value: https://prabha-landmarks.onrender.com
       - key: CORS_ORIGINS
-        value: https://prabhalandmarks.com,https://www.prabhalandmarks.com
+        value: https://prabha-landmarks.onrender.com,https://prabhalandmarks.com,https://www.prabhalandmarks.com
       - key: SEED_DEMO_DATA
         value: "true"
       - key: MAIL_FROM
@@ -61,7 +62,7 @@ services:
     # prabhalandmarks.com + www are added in the dashboard (Settings -> Custom Domains) once the old site releases them
     envVars:
       - key: VITE_SITE_URL
-        value: https://prabhalandmarks.com
+        value: https://prabha-landmarks.onrender.com
     headers:
       - path: /assets/*
         name: Cache-Control
