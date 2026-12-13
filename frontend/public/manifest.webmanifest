@@ -1,0 +1,10 @@
+{
+  "name": "Prabha Landmarks",
+  "short_name": "Prabha",
+  "description": "Property sales and rentals in Hyderabad",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F1",
+  "theme_color": "#0E1C3F",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  /* Brand: deep navy, champagne gold, warm ivory */
+  --color-ink-950: #08122a;
+  --color-ink-900: #0e1c3f;
+  --color-ink-800: #162a58;
+  --color-ink-700: #233a73;
+  --color-ink-600: #3a5190;
+  --color-ink-200: #cfd6e6;
+  --color-ink-100: #e8ecf4;
+  --color-ink-50: #f3f5fa;
+
+  --color-gold-700: #8f6d2a;
+  --color-gold-600: #a9843a;
+  --color-gold-500: #c9a24b;
+  --color-gold-400: #dbbd78;
+  --color-gold-200: #efe0bb;
+  --color-gold-100: #f7efdc;
+
+  --color-ivory: #faf7f1;
+  --color-sand: #f3ede2;
+  --color-line: #e8e1d3;
+  --color-muted: #69708a;
+
+  --shadow-card: 0 1px 2px rgb(14 28 63 / 0.04), 0 8px 24px -12px rgb(14 28 63 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(14 28 63 / 0.05), 0 22px 44px -18px rgb(14 28 63 / 0.35);
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-slide-in: slide-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ivory font-sans text-ink-900 antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+  ::selection { @apply bg-gold-200 text-ink-900; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-gold-500; }
+  input, select, textarea, button { font: inherit; }
+  img { @apply select-none; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold-600;
+  }
+  .eyebrow::before { content: ""; @apply h-px w-6 bg-gold-500; }
+
+  .btn, .btn-primary, .btn-gold, .btn-outline, .btn-ghost, .btn-light, .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition
+      duration-200 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap;
+  }
+  .btn-primary { @apply bg-ink-900 text-white hover:bg-ink-800 active:bg-ink-950; }
+  .btn-gold { @apply bg-gold-500 text-ink-950 hover:bg-gold-400; }
+  .btn-outline { @apply border border-ink-200 bg-white text-ink-900 hover:border-ink-900; }
+  .btn-ghost { @apply text-ink-800 hover:bg-ink-50; }
+  .btn-light { @apply border border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20; }
+  .btn-danger { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-sm { @apply px-3.5 py-2 text-[13px]; }
+
+  .field-label { @apply mb-1.5 block text-[13px] font-semibold text-ink-800; }
+  .input {
+    @apply block w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink-900
+      placeholder:text-ink-600/50 transition focus:border-ink-700 focus:outline-none focus:ring-4 focus:ring-ink-100;
+  }
+  .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-100; }
+  .field-error { @apply mt-1 text-xs font-medium text-red-600; }
+  .field-hint { @apply mt-1 text-xs text-muted; }
+
+  .card { @apply rounded-2xl border border-line bg-white shadow-card; }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px]
+      font-medium text-ink-800 transition hover:border-ink-700;
+  }
+  .chip-active { @apply border-ink-900 bg-ink-900 text-white hover:border-ink-900; }
+
+  .badge { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider; }
+
+  .skeleton {
+    @apply rounded-md bg-sand;
+    background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / 0.6) 50%, transparent 100%);
+    background-size: 400px 100%;
+    background-repeat: no-repeat;
+    animation: var(--animate-shimmer);
+  }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  .prose-pl p { @apply mb-3 leading-relaxed text-ink-800/85; }
+}

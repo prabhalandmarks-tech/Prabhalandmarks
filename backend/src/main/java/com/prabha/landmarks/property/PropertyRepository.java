@@ -1,0 +1,96 @@
+package com.prabha.landmarks.property;
+
+import com.prabha.landmarks.property.Enums.Category;
+import com.prabha.landmarks.property.Enums.Division;
+import com.prabha.landmarks.property.Enums.ListingStatus;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface PropertyRepository extends JpaRepository<Property, Long>, JpaSpecificationExecutor<Property> {
+
+    Optional<Property> findByCode(String code);
+
+    Optional<Property> findByCodeAndStatus(String code, ListingStatus status);
+
+    long countByDivision(Division division);
+
+    long countByCategory(Category category);
+
+    long countByStatus(ListingStatus status);
+
+    long countByFeaturedTrue();
+
+    long countByDivisionAndStatus(Division division, ListingStatus status);
+
+    long countByCategoryAndStatus(Category category, ListingStatus status);
+
+    @Query(value = "select nextval('property_code_seq')", nativeQuery = true)
+    long nextCodeSequence();
+
+    @Modifying
+    @Query("update Property p set p.viewCount = p.viewCount + 1 where p.id = :id")
+    void incrementViews(@Param("id") Long id);
+
+    @Modifying
+    @Query("update Property p set p.viewCount = p.viewCount + :n where p.id = :id")
+    void addViews(@Param("id") Long id, @Param("n") long n);
+
+    /** Every locality and city that has a published listing, for instant type-ahead. */
+    @Query("""
+            select distinct p.locality, p.city from Property p
+            where p.status = :status and p.locality is not null
+            """)
+    List<Object[]> publishedPlaces(@Param("status") ListingStatus status);
+
+    interface LocationCount {
+        String getLocality();
+        String getCity();
+        long getTotal();
+    }
+
+    @Query("""
+            select p.locality as locality, p.city as city, count(p) as total
+            from Property p
+            where p.status = :status and p.locality is not null
+            group by p.locality, p.city
+            order by count(p) desc
+            """)
+    List<LocationCount> popularLocations(@Param("status") ListingStatus status, Pageable pageable);
+
+    @Query("""
+            select distinct p.locality from Property p
+            where p.status = :status and p.locality is not null
+              and lower(p.locality) like lower(concat(:q, '%'))
+            order by p.locality
+            """)
+    List<String> suggestLocalities(@Param("status") ListingStatus status, @Param("q") String q, Pageable pageable);
+
+    @Query("""
+            select distinct p.city from Property p
+            where p.status = :status and p.city is not null
+              and lower(p.city) like lower(concat(:q, '%'))
+            order by p.city
+            """)
+    List<String> suggestCities(@Param("status") ListingStatus status, @Param("q") String q, Pageable pageable);
+
+    interface SitemapEntry {
+        String getCode();
+        java.time.Instant getUpdatedAt();
+    }
+
+    @Query("select p.code as code, p.updatedAt as updatedAt from Property p where p.status = :status order by p.updatedAt desc")
+    List<SitemapEntry> sitemapEntries(@Param("status") ListingStatus status);
+
+    @Query("select count(i) from PropertyImage i where i.url = :url")
+    long countImageUses(@Param("url") String url);
+
+    @Query("select i.url from PropertyImage i where i.url like '/uploads/%'")
+    List<String> uploadedImageUrls();
+}

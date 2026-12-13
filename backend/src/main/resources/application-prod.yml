@@ -1,0 +1,21 @@
+# Production profile: activate with SPRING_PROFILES_ACTIVE=prod.
+# Secrets have NO defaults here, so the app refuses to start if they are missing.
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  admin:
+    email: ${ADMIN_EMAIL}
+    password: ${ADMIN_PASSWORD}
+  otp:
+    dev-mode: false
+    provider: ${OTP_PROVIDER:msg91}
+  seed:
+    demo-data: ${SEED_DEMO_DATA:false}
+
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO

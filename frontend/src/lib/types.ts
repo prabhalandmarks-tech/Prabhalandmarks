@@ -1,0 +1,253 @@
+export type Division = 'SALES' | 'RENTALS'
+export type Category = 'RESIDENTIAL' | 'COMMERCIAL'
+export type ListingStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'
+export type Availability = 'AVAILABLE' | 'UNDER_OFFER' | 'SOLD' | 'RENTED' | 'COMING_SOON'
+export type Furnishing = 'UNFURNISHED' | 'SEMI_FURNISHED' | 'FULLY_FURNISHED'
+export type ConstructionStatus = 'READY_TO_MOVE' | 'UNDER_CONSTRUCTION' | 'NEW_LAUNCH'
+export type AreaUnit = 'SQFT' | 'SQYD' | 'SQM' | 'ACRE' | 'GUNTA'
+export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN'
+
+export interface Page<T> {
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+export interface PropertyType {
+  id: number
+  division: Division
+  category: Category
+  code: string
+  label: string
+  description: string | null
+  hasRooms: boolean
+  isLand: boolean
+  isOffice: boolean
+  active: boolean
+  sortOrder: number
+  /** Extra fields the admin defined for this type */
+  fields: CustomField[]
+}
+
+export type CustomFieldKind = 'TEXT' | 'NUMBER' | 'YES_NO' | 'SELECT'
+
+export interface CustomField {
+  /** Empty for a field not yet saved */
+  key: string
+  label: string
+  type: CustomFieldKind
+  options: string[]
+  unit: string | null
+  required: boolean
+  /** Offered as a filter on the search pages (Yes/No and list fields) */
+  filterable: boolean
+}
+
+export interface CustomFieldValue {
+  key: string
+  label: string
+  type: CustomFieldKind
+  value: string
+  unit: string | null
+}
+
+export interface PropertyCard {
+  id: number
+  code: string
+  title: string
+  division: Division
+  category: Category
+  propertyType: string
+  propertyTypeLabel: string
+  locality: string | null
+  city: string | null
+  price: number | null
+  priceNegotiable: boolean
+  securityDeposit: number | null
+  area: number | null
+  areaUnit: AreaUnit | null
+  bedrooms: number | null
+  bathrooms: number | null
+  furnishing: Furnishing | null
+  availability: Availability
+  constructionStatus: ConstructionStatus | null
+  approvalAuthority: string | null
+  featured: boolean
+  status: ListingStatus
+  coverImage: string | null
+  imageCount: number
+  highlights: string[]
+  viewCount: number
+  publishedAt: string | null
+  updatedAt: string | null
+}
+
+export interface PropertyImage {
+  id: number | null
+  url: string
+  caption: string | null
+  cover: boolean
+}
+
+export interface PropertyDetail {
+  id: number
+  code: string
+  title: string
+  description: string | null
+  division: Division
+  category: Category
+  propertyType: string
+  propertyTypeLabel: string
+  hasRooms: boolean
+  isLand: boolean
+  isOffice: boolean
+  status: ListingStatus
+  availability: Availability
+  featured: boolean
+  locality: string | null
+  address: string | null
+  city: string | null
+  state: string | null
+  pincode: string | null
+  latitude: number | null
+  longitude: number | null
+  price: number | null
+  priceNegotiable: boolean
+  area: number | null
+  areaUnit: AreaUnit | null
+  plotArea: number | null
+  builtUpArea: number | null
+  plotDimensions: string | null
+  bedrooms: number | null
+  bathrooms: number | null
+  balconies: number | null
+  floors: number | null
+  floorNumber: number | null
+  facing: string | null
+  constructionStatus: ConstructionStatus | null
+  possessionDate: string | null
+  ageYears: number | null
+  officeConfig: string | null
+  parking: string | null
+  securityDeposit: number | null
+  maintenanceCharges: number | null
+  furnishing: Furnishing | null
+  leaseDurationMonths: number | null
+  availableFrom: string | null
+  tenantPreference: string | null
+  approvalAuthority: string | null
+  approvalType: string | null
+  approvalNumber: string | null
+  reraNumber: string | null
+  documentationDetails: string | null
+  images: PropertyImage[]
+  amenities: string[]
+  highlights: string[]
+  customFields: CustomFieldValue[]
+  customValues: Record<string, string>
+  viewCount: number
+  publishedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Meta {
+  types: PropertyType[]
+  amenities: string[]
+  approvals: string[]
+  stats: {
+    sales: number
+    rentals: number
+    residential: number
+    commercial: number
+    locations: { locality: string; city: string; count: number }[]
+  }
+  contact: Record<string, string>
+}
+
+export interface User {
+  id: number
+  fullName: string
+  mobile: string | null
+  email: string
+  role: Role
+  active: boolean
+  createdAt: string
+  lastLoginAt: string | null
+  interest?: UserInterest | null
+  whatsappOptIn?: boolean
+}
+
+export type UserInterest = 'BUY' | 'RENT' | 'SELL' | 'LET_OUT'
+
+export type EnquiryStatus = 'NEW' | 'CONTACTED' | 'SITE_VISIT' | 'CLOSED'
+export type NotificationStatus = 'PENDING' | 'SENT' | 'FAILED' | 'SKIPPED'
+
+export interface AdminEnquiry {
+  id: number
+  type: 'PROPERTY' | 'GENERAL'
+  name: string
+  mobile: string
+  email: string
+  message: string | null
+  status: EnquiryStatus
+  adminNote: string | null
+  notificationStatus: NotificationStatus
+  notificationError: string | null
+  userId: number | null
+  property: {
+    id: number
+    code: string
+    title: string
+    division: Division
+    category: Category
+    propertyType: string
+    locality: string | null
+    city: string | null
+    coverImage: string | null
+  } | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface MyEnquiry {
+  id: number
+  message: string | null
+  status: EnquiryStatus
+  createdAt: string
+  property: PropertyCard | null
+}
+
+export interface AuditEntry {
+  id: number
+  actorId: number | null
+  actorName: string | null
+  action: string
+  entityType: string | null
+  entityId: string | null
+  details: string | null
+  ip: string | null
+  createdAt: string
+}
+
+export interface Dashboard {
+  salesTotal: number
+  rentalsTotal: number
+  residential: number
+  commercial: number
+  published: number
+  drafts: number
+  unpublished: number
+  featured: number
+  enquiriesTotal: number
+  enquiriesNew: number
+  enquiriesThisWeek: number
+  customers: number
+  enquiryTrend: { date: string; count: number }[]
+  recentProperties: PropertyCard[]
+  recentEnquiries: AdminEnquiry[]
+  recentActivity: AuditEntry[]
+  emailConfigured: boolean
+}

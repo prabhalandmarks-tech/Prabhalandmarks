@@ -1,0 +1,88 @@
+# Render Blueprint: free client demo (database + API + website).
+# Render dashboard -> New -> Blueprint -> pick this repository. Render asks for the values marked sync: false.
+#
+# Free-plan limits (render.com/docs/free):
+#  - the API sleeps after 15 minutes without visitors; the next visit waits about a minute
+#  - the free database is deleted 30 days after creation (+14 days grace) and has no backups
+#  - outbound email ports are blocked, so emails are skipped (enquiries are still saved in Admin)
+#  - the disk is wiped on restart; uploaded photos are kept as copies in the database (render profile)
+#
+# If Render gives the services different addresses than below (name already taken),
+# update FRONTEND_URL / CORS_ORIGINS / VITE_SITE_URL and the rewrite destinations to match.
+
+databases:
+  - name: prabha-db
+    plan: free
+    databaseName: prabha
+    user: prabha
+
+services:
+  # ---------------------------------------------------------------- Spring Boot API
+  - type: web
+    name: prabha-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /api/public/meta
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod,render
+      - key: DATABASE_URL
+        fromDatabase:
+          name: prabha-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: prabhalandmarks@gmail.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Super Admin
+      - key: FRONTEND_URL
+        value: https://prabha-landmarks.onrender.com
+      - key: CORS_ORIGINS
+        value: https://prabha-landmarks.onrender.com
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: MAIL_FROM
+        value: prabhalandmarks@gmail.com
+      # 512 MB instance: modest heap, low-overhead collector, quick start on 0.1 CPU
+      - key: JAVA_OPTS
+        value: -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError
+
+  # ---------------------------------------------------------------- React website
+  - type: web
+    name: prabha-landmarks
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_SITE_URL
+        value: https://prabha-landmarks.onrender.com
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      # API, photos, link previews, sitemap and robots come from the API service
+      - type: rewrite
+        source: /api/*
+        destination: https://prabha-api.onrender.com/api/*
+      - type: rewrite
+        source: /uploads/*
+        destination: https://prabha-api.onrender.com/uploads/*
+      - type: rewrite
+        source: /share/*
+        destination: https://prabha-api.onrender.com/share/*
+      - type: rewrite
+        source: /sitemap.xml
+        destination: https://prabha-api.onrender.com/sitemap.xml
+      - type: rewrite
+        source: /robots.txt
+        destination: https://prabha-api.onrender.com/robots.txt
+      # single-page app: every other path loads index.html
+      - type: rewrite
+        source: /*
+        destination: /index.html

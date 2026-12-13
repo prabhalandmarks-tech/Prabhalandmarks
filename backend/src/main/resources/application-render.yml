@@ -1,0 +1,22 @@
+# Render free-plan demo. Activate with SPRING_PROFILES_ACTIVE=prod,render (prod keeps secrets mandatory).
+# The database address arrives as DATABASE_URL and is converted by docker-entrypoint.sh.
+server:
+  port: ${PORT:10000}
+
+spring:
+  datasource:
+    hikari:
+      # free plan: 512 MB RAM, small database
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 1
+
+app:
+  storage:
+    dir: ${STORAGE_DIR:/app/uploads}
+    # Render free disks are wiped on every restart: keep a copy of each photo in the database
+    db-copy: true
+  otp:
+    # no SMS provider on the demo; customers sign in with mobile + email
+    provider: console
+  seed:
+    demo-data: ${SEED_DEMO_DATA:true}

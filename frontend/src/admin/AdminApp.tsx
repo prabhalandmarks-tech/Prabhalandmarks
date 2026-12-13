@@ -1,0 +1,324 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Building2,
+  ChevronsLeft,
+  ExternalLink,
+  KeyRound,
+  LayoutDashboard,
+  ListPlus,
+  Loader2,
+  LogOut,
+  Menu,
+  MessageSquareText,
+  ScrollText,
+  Settings,
+  Shapes,
+  Users,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+} from 'lucide-react'
+import { useAuth } from '../lib/auth'
+import { api, errorMessage } from '../lib/api'
+import type { User } from '../lib/types'
+import { Logo } from '../components/Logo'
+import { Drawer, Spinner } from '../components/ui'
+import { cn } from '../lib/format'
+
+const Dashboard = lazy(() => import('./Dashboard'))
+const Properties = lazy(() => import('./Properties'))
+const PropertyWizard = lazy(() => import('./PropertyWizard'))
+const Enquiries = lazy(() => import('./Enquiries'))
+const UsersPage = lazy(() => import('./Users'))
+const Catalog = lazy(() => import('./Catalog'))
+const SettingsPage = lazy(() => import('./Settings'))
+const Activity = lazy(() => import('./Activity'))
+
+const NAV = [
+  { group: 'Overview', items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
+  {
+    group: 'Listings',
+    items: [
+      { to: '/admin/properties/new', label: 'List Property', icon: ListPlus },
+      { to: '/admin/properties?division=SALES', label: 'Sales Management', icon: Building2, match: 'division=SALES' },
+      { to: '/admin/properties?division=RENTALS', label: 'Rental Management', icon: KeyRound, match: 'division=RENTALS' },
+      { to: '/admin/categories', label: 'Categories', icon: Shapes },
+    ],
+  },
+  {
+    group: 'Customers',
+    items: [
+      { to: '/admin/enquiries', label: 'Enquiries', icon: MessageSquareText },
+      { to: '/admin/users', label: 'Users', icon: Users },
+    ],
+  },
+  {
+    group: 'System',
+    items: [
+      { to: '/admin/activity', label: 'Audit log', icon: ScrollText },
+      { to: '/admin/settings', label: 'Settings', icon: Settings },
+    ],
+  },
+]
+
+export default function AdminApp() {
+  const { admin } = useAuth()
+  useEffect(() => {
+    document.title = 'Admin | Prabha Landmarks'
+  }, [])
+  return (
+    <Routes>
+      <Route path="login" element={admin ? <Navigate to="/admin" replace /> : <AdminLogin />} />
+      <Route path="*" element={admin ? <Shell /> : <Navigate to="/admin/login" replace />} />
+    </Routes>
+  )
+}
+
+function Shell() {
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('pl.admin.nav') === '1')
+  const [mobile, setMobile] = useState(false)
+  const loc = useLocation()
+  // close the mobile menu after navigating (adjusting state during render, not in an effect)
+  const navKey = loc.pathname + loc.search
+  const [lastNav, setLastNav] = useState(navKey)
+  if (navKey !== lastNav) {
+    setLastNav(navKey)
+    setMobile(false)
+  }
+  useEffect(() => localStorage.setItem('pl.admin.nav', collapsed ? '1' : '0'), [collapsed])
+
+  return (
+    <div className="min-h-screen bg-[#f6f4ef]">
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-line bg-white transition-[width] duration-200 lg:flex',
+          collapsed ? 'w-[76px]' : 'w-[260px]',
+        )}
+      >
+        <SidebarContent collapsed={collapsed} />
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          className="m-3 flex items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold text-muted hover:bg-sand"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          <ChevronsLeft className={cn('h-4 w-4 transition', collapsed && 'rotate-180')} />
+          {!collapsed && 'Collapse'}
+        </button>
+      </aside>
+
+      <Drawer open={mobile} onClose={() => setMobile(false)} side="left">
+        <SidebarContent collapsed={false} />
+      </Drawer>
+
+      <div className={cn('transition-[padding] duration-200', collapsed ? 'lg:pl-[76px]' : 'lg:pl-[260px]')}>
+        <TopBar onMenu={() => setMobile(true)} />
+        <main className="mx-auto max-w-[1400px] p-4 sm:p-6 lg:p-8">
+          <Suspense
+            fallback={
+              <div className="grid h-[50vh] place-items-center">
+                <Spinner className="h-7 w-7" />
+              </div>
+            }
+          >
+            <Routes>
+              <Route index element={<Dashboard />} />
+              <Route path="properties" element={<Properties />} />
+              <Route path="properties/new" element={<PropertyWizard />} />
+              <Route path="properties/:id/edit" element={<PropertyWizard />} />
+              <Route path="enquiries" element={<Enquiries />} />
+              <Route path="users" element={<UsersPage />} />
+              <Route path="categories" element={<Catalog />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="activity" element={<Activity />} />
+              <Route path="*" element={<Navigate to="/admin" replace />} />
+            </Routes>
+          </Suspense>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function SidebarContent({ collapsed }: { collapsed: boolean }) {
+  const loc = useLocation()
+  return (
+    <div className="flex h-full flex-1 flex-col overflow-y-auto">
+      <Link to="/admin" className={cn('flex h-[72px] shrink-0 items-center border-b border-line', collapsed ? 'justify-center' : 'px-6')}>
+        {collapsed ? (
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink-900 font-display text-lg font-semibold text-gold-400">P</span>
+        ) : (
+          <Logo className="h-9" />
+        )}
+      </Link>
+      <nav className="flex-1 space-y-6 p-3 pt-5">
+        {NAV.map((g) => (
+          <div key={g.group}>
+            {!collapsed && <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted/80">{g.group}</p>}
+            <ul className="space-y-1">
+              {g.items.map((it) => {
+                const match = 'match' in it ? it.match : undefined
+                const active = match
+                  ? loc.pathname === '/admin/properties' && loc.search.includes(match)
+                  : it.to === '/admin'
+                    ? loc.pathname === '/admin'
+                    : loc.pathname === it.to.split('?')[0]
+                return (
+                  <li key={it.to}>
+                    <NavLink
+                      to={it.to}
+                      title={collapsed ? it.label : undefined}
+                      className={cn(
+                        'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition',
+                        collapsed && 'justify-center px-0',
+                        active ? 'bg-ink-900 text-white shadow-card' : 'text-ink-800 hover:bg-sand',
+                        it.to === '/admin/properties/new' && !active && 'text-gold-700',
+                      )}
+                    >
+                      <it.icon className={cn('h-[18px] w-[18px] shrink-0', active && 'text-gold-400')} />
+                      {!collapsed && it.label}
+                    </NavLink>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+  )
+}
+
+function TopBar({ onMenu }: { onMenu: () => void }) {
+  const { admin, signOutAdmin } = useAuth()
+  const nav = useNavigate()
+  return (
+    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-4 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+      <div className="flex items-center gap-3">
+        <button onClick={onMenu} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-sand lg:hidden" aria-label="Open menu">
+          <Menu className="h-5 w-5" />
+        </button>
+        <p className="hidden text-sm text-muted sm:block">
+          Super Admin Console · <span className="font-semibold text-ink-900">Prabha Landmarks</span>
+        </p>
+      </div>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <a href="/" target="_blank" rel="noopener" className="btn-ghost btn-sm hidden sm:inline-flex">
+          <ExternalLink className="h-4 w-4" /> View website
+        </a>
+        <Link to="/admin/properties/new" className="btn-gold btn-sm">
+          <ListPlus className="h-4 w-4" /> <span className="hidden sm:inline">List Property</span>
+        </Link>
+        <div className="flex items-center gap-2.5 border-l border-line pl-3">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-ink-900 text-sm font-bold text-gold-400">
+            {admin?.fullName.charAt(0)}
+          </span>
+          <div className="hidden leading-tight md:block">
+            <p className="text-sm font-semibold">{admin?.fullName}</p>
+            <p className="text-[11px] text-muted">{admin?.email}</p>
+          </div>
+          <Link
+            to="/admin/settings#password"
+            className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-sand hover:text-ink-900"
+            aria-label="Change password"
+            title="Change password"
+          >
+            <KeyRound className="h-4 w-4" />
+          </Link>
+          <button
+            onClick={() => {
+              signOutAdmin()
+              nav('/admin/login')
+            }}
+            className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-red-50 hover:text-red-600"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function AdminLogin() {
+  const { signInAdmin } = useAuth()
+  const nav = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      const r = await api<{ token: string; user: User }>('/api/auth/admin/login', { body: { email, password } })
+      signInAdmin(r.token, r.user)
+      nav('/admin', { replace: true })
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden bg-ink-950 lg:block">
+        <img src="/images/apartment-night.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/30 to-ink-950/40" />
+        <div className="relative flex h-full flex-col justify-between p-12 text-white">
+          <Logo variant="light" className="h-11" />
+          <div>
+            <p className="eyebrow">Super Admin Console</p>
+            <h1 className="mt-4 max-w-md text-5xl font-medium leading-[1.08]">Manage every landmark from one place.</h1>
+            <p className="mt-4 max-w-md text-white/70">Listings, enquiries, customers and approvals for Prabha Sales and Prabha Rentals.</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex items-center justify-center bg-ivory p-6">
+        <form onSubmit={submit} className="w-full max-w-sm">
+          <Logo className="mb-10 h-10 lg:hidden" />
+          <h2 className="text-3xl font-medium">Admin sign in</h2>
+          <p className="mt-2 text-sm text-muted">Authorised personnel only. All actions are logged.</p>
+          <label className="mt-8 block">
+            <span className="field-label">Email</span>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input className="input pl-10" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+          </label>
+          <label className="mt-4 block">
+            <span className="field-label">Password</span>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                className="input px-10"
+                type={show ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted" aria-label="Toggle password visibility">
+                {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </label>
+          {error && <p className="field-error mt-3">{error}</p>}
+          <button className="btn-primary mt-6 w-full py-3.5" disabled={busy}>
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Sign in
+          </button>
+          <Link to="/" className="mt-6 block text-center text-sm text-muted hover:text-ink-900">
+            ← Back to website
+          </Link>
+        </form>
+      </div>
+    </div>
+  )
+}

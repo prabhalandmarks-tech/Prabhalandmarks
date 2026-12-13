@@ -1,0 +1,8 @@
+# Local development on this PC (the default profile).
+# Settings come from application.yml defaults: Docker Postgres on port 5433, demo listings,
+# OTP codes shown on screen, email only if the project's .env file has SMTP settings.
+app:
+  otp:
+    dev-mode: ${OTP_DEV_MODE:true}
+  seed:
+    demo-data: ${SEED_DEMO_DATA:true}

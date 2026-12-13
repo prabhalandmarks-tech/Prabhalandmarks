@@ -1,0 +1,18 @@
+# Caddy gets and renews free HTTPS certificates (Let's Encrypt) automatically.
+# DOMAIN comes from .env, e.g. DOMAIN=prabhalandmarks.com
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:80
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+}
+
+# www → main domain
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
