@@ -195,6 +195,11 @@ function QuickSearches({ locations, division }: { locations: { locality: string 
   )
 }
 
+const FEATURED: { division: Division; title: string; to: string; cta: string }[] = [
+  { division: 'SALES', title: 'Featured properties for sale', to: '/sales', cta: 'View all for sale' },
+  { division: 'RENTALS', title: 'Handpicked homes & offices for rent', to: '/rentals', cta: 'View all rentals' },
+]
+
 export default function Home() {
   usePageMeta('')
   const { data: meta } = useMeta()
@@ -252,32 +257,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------------------------------------------------- FEATURED SALE */}
-      <Section
-        division="SALES"
-        title="Featured properties for sale"
-        action={
-          <Link to="/sales" className="btn-outline btn-sm self-start sm:self-auto">
-            View all for sale <ArrowRight className="h-4 w-4" />
-          </Link>
-        }
-      >
-        <FeaturedRail division="SALES" />
-      </Section>
-
-      {/* -------------------------------------------------- FEATURED RENTAL */}
-      <Section
-        division="RENTALS"
-        title="Handpicked homes & offices for rent"
-        className="!pt-0"
-        action={
-          <Link to="/rentals" className="btn-outline btn-sm self-start sm:self-auto">
-            View all rentals <ArrowRight className="h-4 w-4" />
-          </Link>
-        }
-      >
-        <FeaturedRail division="RENTALS" />
-      </Section>
+      {/* ------------------------------------- FEATURED (selected tab first) */}
+      {(heroDivision === 'SALES' ? FEATURED : [...FEATURED].reverse()).map((f, i) => (
+        <Section
+          key={f.division}
+          division={f.division}
+          title={f.title}
+          className={i === 0 ? '' : '!pt-0'}
+          action={
+            <Link to={f.to} className="btn-outline btn-sm self-start sm:self-auto">
+              {f.cta} <ArrowRight className="h-4 w-4" />
+            </Link>
+          }
+        >
+          <FeaturedRail division={f.division} />
+        </Section>
+      ))}
 
       {/* ------------------------------------------------------- DIVISIONS */}
       <Reveal as="section" className="container-x pb-14 sm:pb-20">
