@@ -175,7 +175,7 @@ export default function Dashboard() {
         <div className="mt-6 grid h-72 place-items-center rounded-2xl border border-line bg-white"><Spinner className="h-7 w-7" /></div>
       ) : (
         <>
-          <div className="mt-6 grid gap-6 xl:grid-cols-[1.65fr_1fr]">
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.65fr_1fr]">
             <Panel
               title="Enquiries over time"
               action={
@@ -219,7 +219,7 @@ export default function Dashboard() {
             </Panel>
           </div>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
             <Panel title="Listings by division">
               <div className="p-5">
                 <StackedBars
@@ -247,7 +247,7 @@ export default function Dashboard() {
             </Panel>
           </div>
 
-          <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
             <Panel title="Top properties by views" action={<span className="text-xs text-muted">Live listings</span>}>
               {a.topViewed.length === 0 ? (
                 <p className="p-8 text-center text-sm text-muted">No live listings yet.</p>
@@ -340,7 +340,7 @@ export default function Dashboard() {
         </>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Panel title="Recent enquiries" action={<Link to="/admin/enquiries" className="text-xs font-semibold text-gold-700 hover:underline">View all</Link>}>
           {data.recentEnquiries.length === 0 ? (
             <p className="p-8 text-center text-sm text-muted">No enquiries yet.</p>

@@ -136,3 +136,6 @@
   .login-kenburns { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* grid items may shrink below their content width (long names truncate instead of widening the page on phones) */
+.grid > * { min-width: 0; }

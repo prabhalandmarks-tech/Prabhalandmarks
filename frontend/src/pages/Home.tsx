@@ -342,12 +342,12 @@ export default function Home() {
                 to={`/sales?location=${encodeURIComponent(l.locality)}`}
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-ink-700 hover:shadow-card sm:p-5"
               >
-                <span className="flex items-center gap-3">
+                <span className="flex min-w-0 items-center gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-100 text-gold-700 transition group-hover:bg-ink-900 group-hover:text-gold-400">
                     <MapPin className="h-5 w-5" />
                   </span>
-                  <span>
-                    <span className="block font-semibold leading-tight">{l.locality}</span>
+                  <span className="min-w-0">
+                    <span className="block break-words font-semibold leading-tight [overflow-wrap:anywhere]">{l.locality}</span>
                     <span className="text-xs text-muted">
                       {l.count} {l.count === 1 ? 'property' : 'properties'}
                     </span>

@@ -63,9 +63,9 @@ export default function StaffPage() {
           action={<button className="btn-primary" onClick={() => setEditing('new')}><UserPlus className="h-4 w-4" /> Add staff</button>}
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {query.data.map((s) => (
-            <div key={s.id} className={cn('rounded-2xl border border-line bg-white p-5 shadow-card', !s.active && 'opacity-60')}>
+            <div key={s.id} className={cn('min-w-0 rounded-2xl border border-line bg-white p-5 shadow-card', !s.active && 'opacity-60')}>
               <div className="flex items-start gap-3">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink-900 text-lg font-bold text-gold-400">
                   {s.fullName.charAt(0)}
@@ -189,7 +189,7 @@ function StaffForm({ staff, onClose }: { staff: Staff | null; onClose: () => voi
 
   return (
     <Modal open onClose={onClose} size="lg" title={staff ? `Edit ${staff.fullName}` : 'Add staff member'}>
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={submit} className="grid gap-4 px-5 pt-5 sm:grid-cols-2 sm:px-6 sm:pt-6">
         <p className="sm:col-span-2 -mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-gold-700">Profile</p>
         <Field label="Full name" required error={errors.fullName}><input className="input" value={f.fullName} onChange={set('fullName')} /></Field>
         <Field label="Designation" error={errors.designation}><input className="input" value={f.designation} onChange={set('designation')} placeholder="Sales executive" /></Field>
@@ -230,9 +230,9 @@ function StaffForm({ staff, onClose }: { staff: Staff | null; onClose: () => voi
           </div>
         </Field>
 
-        <div className="sm:col-span-2 mt-2 flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn-primary" disabled={save.isPending}>
+        <div className="sticky bottom-0 -mx-5 mt-2 flex justify-end gap-2 border-t border-line bg-white px-5 py-3.5 pb-[max(14px,env(safe-area-inset-bottom))] sm:col-span-2 sm:-mx-6 sm:px-6">
+          <button type="button" className="btn-ghost flex-1 sm:flex-none" onClick={onClose}>Cancel</button>
+          <button className="btn-primary flex-[2] sm:flex-none" disabled={save.isPending}>
             {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {staff ? 'Save changes' : 'Add staff'}
           </button>
         </div>

@@ -111,6 +111,7 @@ export default function Approvals() {
       )}
 
       <Modal open={!!rejecting} onClose={() => setRejecting(null)} size="sm" title="Send back to staff">
+        <div className="p-5 sm:p-6">
         <p className="text-sm text-muted">Tell {rejecting?.submittedBy} what to fix. They see this note when they open the listing.</p>
         <textarea className="input mt-3" rows={4} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Please add clearer photos of the kitchen and the RERA number." />
         <div className="mt-4 flex justify-end gap-2">
@@ -118,6 +119,7 @@ export default function Approvals() {
           <button className="btn-primary" disabled={reject.isPending} onClick={() => reject.mutate()}>
             {reject.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Send back
           </button>
+        </div>
         </div>
       </Modal>
     </div>
