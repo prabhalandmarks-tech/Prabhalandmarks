@@ -16,6 +16,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  Building2,
+  KeyRound,
 } from 'lucide-react'
 import { HeroSearch } from '../components/HeroSearch'
 import { PropertyCard, PropertyCardSkeleton } from '../components/PropertyCard'
@@ -61,14 +63,42 @@ const TESTIMONIALS = [
   },
 ]
 
+/** The division name as a bold brand mark: navy icon tile, "Prabha" + gold division word, tagline. */
+function DivisionMark({ division }: { division: Division }) {
+  const sales = division === 'SALES'
+  const Icon = sales ? Building2 : KeyRound
+  return (
+    <div className="inline-flex items-center gap-3.5">
+      <span
+        className={`grid h-12 w-12 place-items-center rounded-2xl shadow-card ring-1 ring-black/5 sm:h-14 sm:w-14 ${
+          sales ? 'bg-ink-900 text-gold-400' : 'bg-gold-500 text-ink-950'
+        }`}
+      >
+        <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2} />
+      </span>
+      <span className="leading-none">
+        <span className="block font-display text-[22px] font-semibold uppercase tracking-[0.08em] text-ink-900 sm:text-[26px]">
+          Prabha <span className="text-gold-600">{sales ? 'Sales' : 'Rentals'}</span>
+        </span>
+        <span className="mt-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-muted sm:text-xs">
+          <span className="h-px w-6 bg-gold-500" />
+          {sales ? 'Homes · Plots · Commercial' : 'Homes · Offices · Shops'}
+        </span>
+      </span>
+    </div>
+  )
+}
+
 function Section({
   eyebrow,
+  division,
   title,
   action,
   children,
   className = '',
 }: {
-  eyebrow: string
+  eyebrow?: string
+  division?: Division
   title: string
   action?: React.ReactNode
   children: React.ReactNode
@@ -78,8 +108,8 @@ function Section({
     <section className={`container-x py-14 sm:py-20 ${className}`}>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
         <div>
-          <p className="eyebrow">{eyebrow}</p>
-          <h2 className="mt-3 text-3xl font-medium sm:text-[40px] sm:leading-[1.1]">{title}</h2>
+          {division ? <DivisionMark division={division} /> : <p className="eyebrow">{eyebrow}</p>}
+          <h2 className={`${division ? 'mt-5' : 'mt-3'} text-3xl font-medium sm:text-[40px] sm:leading-[1.1]`}>{title}</h2>
         </div>
         {action}
       </div>
@@ -205,7 +235,7 @@ export default function Home() {
 
       {/* ---------------------------------------------------- FEATURED SALE */}
       <Section
-        eyebrow="Prabha Sales"
+        division="SALES"
         title="Featured properties for sale"
         action={
           <Link to="/sales" className="btn-outline btn-sm self-start sm:self-auto">
@@ -218,7 +248,7 @@ export default function Home() {
 
       {/* -------------------------------------------------- FEATURED RENTAL */}
       <Section
-        eyebrow="Prabha Rentals"
+        division="RENTALS"
         title="Handpicked homes & offices for rent"
         className="!pt-0"
         action={

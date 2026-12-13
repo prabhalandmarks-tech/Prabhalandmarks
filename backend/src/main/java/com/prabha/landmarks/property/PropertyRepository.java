@@ -88,6 +88,18 @@ public interface PropertyRepository extends JpaRepository<Property, Long>, JpaSp
     @Query("select p.code as code, p.updatedAt as updatedAt from Property p where p.status = :status order by p.updatedAt desc")
     List<SitemapEntry> sitemapEntries(@Param("status") ListingStatus status);
 
+    List<Property> findByReviewStatusOrderBySubmittedAtAsc(Enums.ReviewStatus status);
+
+    long countByReviewStatus(Enums.ReviewStatus status);
+
+    long countByCreatedBy(Long createdBy);
+
+    long countByCreatedByAndReviewStatus(Long createdBy, Enums.ReviewStatus status);
+
+    /** Staff edits waiting for approval (JSON), so their new photos are not swept as unused. */
+    @Query("select p.pendingChanges from Property p where p.pendingChanges is not null")
+    List<String> pendingChangeTexts();
+
     @Query("select count(i) from PropertyImage i where i.url = :url")
     long countImageUses(@Param("url") String url);
 

@@ -172,7 +172,7 @@ export default function Settings() {
   )
 }
 
-function ChangePassword() {
+export function ChangePassword() {
   const toast = useToast()
   const [cur, setCur] = useState('')
   const [pwd, setPwd] = useState('')

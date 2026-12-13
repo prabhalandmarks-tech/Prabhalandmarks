@@ -69,6 +69,18 @@ export default function Dashboard() {
         </div>
       )}
 
+      {data.pendingApprovals > 0 && (
+        <Link
+          to="/admin/approvals"
+          className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-gold-200 bg-gold-100 p-4 text-sm text-ink-900 transition hover:bg-gold-200"
+        >
+          <span>
+            <b>{data.pendingApprovals} listing{data.pendingApprovals === 1 ? '' : 's'} waiting for your approval.</b> Staff submissions go live only after you approve them.
+          </span>
+          <span className="font-semibold text-gold-700">Review →</span>
+        </Link>
+      )}
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {tiles.map((t) => (
           <Link

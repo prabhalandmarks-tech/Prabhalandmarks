@@ -11,6 +11,9 @@ public final class Enums {
 
     public enum ListingStatus { DRAFT, PUBLISHED, UNPUBLISHED }
 
+    /** Admin review of staff work. Admin-made listings are APPROVED straight away. */
+    public enum ReviewStatus { APPROVED, PENDING, REJECTED }
+
     public enum Availability { AVAILABLE, UNDER_OFFER, SOLD, RENTED, COMING_SOON }
 
     public enum Furnishing { UNFURNISHED, SEMI_FURNISHED, FULLY_FURNISHED }

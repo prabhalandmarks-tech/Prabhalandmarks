@@ -85,7 +85,7 @@ public class AuthController {
         rateLimiter.check("admin-login:e:" + email, 8, Duration.ofMinutes(15));
 
         User user = userRepo.findByEmailIgnoreCase(email).orElse(null);
-        boolean ok = user != null && user.isAdmin() && user.isActive() && user.getPasswordHash() != null
+        boolean ok = user != null && user.canUseConsole() && user.isActive() && user.getPasswordHash() != null
                 && passwordEncoder.matches(req.password(), user.getPasswordHash());
         if (!ok) {
             audit.logAs(user == null ? null : user.getId(), email, "ADMIN_LOGIN_FAILED", "Failed admin sign-in");

@@ -19,7 +19,10 @@ import {
   Mail,
   Eye,
   EyeOff,
+  ClipboardCheck,
+  UsersRound,
 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../lib/auth'
 import { api, errorMessage } from '../lib/api'
 import type { User } from '../lib/types'
@@ -35,8 +38,24 @@ const UsersPage = lazy(() => import('./Users'))
 const Catalog = lazy(() => import('./Catalog'))
 const SettingsPage = lazy(() => import('./Settings'))
 const Activity = lazy(() => import('./Activity'))
+const Approvals = lazy(() => import('./Approvals'))
+const StaffPage = lazy(() => import('./Staff'))
+const MyAccount = lazy(() => import('./Settings').then((m) => ({ default: () => <div className="max-w-3xl"><m.ChangePassword /></div> })))
 
-const NAV = [
+type NavItem = { to: string; label: string; icon: typeof Building2; end?: boolean; match?: string; badge?: 'approvals' }
+
+const STAFF_NAV: { group: string; items: NavItem[] }[] = [
+  {
+    group: 'Listings',
+    items: [
+      { to: '/admin/properties/new', label: 'List Property', icon: ListPlus },
+      { to: '/admin/properties', label: 'My listings', icon: Building2 },
+    ],
+  },
+  { group: 'Account', items: [{ to: '/admin/account', label: 'Change password', icon: KeyRound }] },
+]
+
+const NAV: { group: string; items: NavItem[] }[] = [
   { group: 'Overview', items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
   {
     group: 'Listings',
@@ -44,8 +63,13 @@ const NAV = [
       { to: '/admin/properties/new', label: 'List Property', icon: ListPlus },
       { to: '/admin/properties?division=SALES', label: 'Sales Management', icon: Building2, match: 'division=SALES' },
       { to: '/admin/properties?division=RENTALS', label: 'Rental Management', icon: KeyRound, match: 'division=RENTALS' },
+      { to: '/admin/approvals', label: 'Approvals', icon: ClipboardCheck, badge: 'approvals' },
       { to: '/admin/categories', label: 'Categories', icon: Shapes },
     ],
+  },
+  {
+    group: 'Team',
+    items: [{ to: '/admin/staff', label: 'Staff', icon: UsersRound }],
   },
   {
     group: 'Customers',
@@ -76,7 +100,13 @@ export default function AdminApp() {
   )
 }
 
+function useRole() {
+  const { admin } = useAuth()
+  return { isStaff: admin?.role === 'STAFF', isSuper: admin?.role === 'SUPER_ADMIN' }
+}
+
 function Shell() {
+  const { isStaff } = useRole()
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('pl.admin.nav') === '1')
   const [mobile, setMobile] = useState(false)
   const loc = useLocation()
@@ -122,8 +152,20 @@ function Shell() {
               </div>
             }
           >
+            {isStaff ? (
+              <Routes>
+                <Route index element={<Navigate to="/admin/properties" replace />} />
+                <Route path="properties" element={<Properties />} />
+                <Route path="properties/new" element={<PropertyWizard />} />
+                <Route path="properties/:id/edit" element={<PropertyWizard />} />
+                <Route path="account" element={<MyAccount />} />
+                <Route path="*" element={<Navigate to="/admin/properties" replace />} />
+              </Routes>
+            ) : (
             <Routes>
               <Route index element={<Dashboard />} />
+              <Route path="approvals" element={<Approvals />} />
+              <Route path="staff" element={<StaffPage />} />
               <Route path="properties" element={<Properties />} />
               <Route path="properties/new" element={<PropertyWizard />} />
               <Route path="properties/:id/edit" element={<PropertyWizard />} />
@@ -134,6 +176,7 @@ function Shell() {
               <Route path="activity" element={<Activity />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Routes>
+            )}
           </Suspense>
         </main>
       </div>
@@ -143,6 +186,14 @@ function Shell() {
 
 function SidebarContent({ collapsed }: { collapsed: boolean }) {
   const loc = useLocation()
+  const { isStaff, isSuper } = useRole()
+  const pending = useQuery({
+    queryKey: ['admin', 'approvals'],
+    queryFn: () => api<unknown[]>('/api/admin/approvals'),
+    enabled: !isStaff,
+    refetchInterval: 60_000,
+  }).data?.length ?? 0
+  const groups = isStaff ? STAFF_NAV : NAV.filter((g) => g.group !== 'Team' || isSuper)
   return (
     <div className="flex h-full flex-1 flex-col overflow-y-auto">
       <Link to="/admin" className={cn('flex h-[72px] shrink-0 items-center border-b border-line', collapsed ? 'justify-center' : 'px-6')}>
@@ -153,12 +204,12 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
         )}
       </Link>
       <nav className="flex-1 space-y-6 p-3 pt-5">
-        {NAV.map((g) => (
+        {groups.map((g) => (
           <div key={g.group}>
             {!collapsed && <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted/80">{g.group}</p>}
             <ul className="space-y-1">
               {g.items.map((it) => {
-                const match = 'match' in it ? it.match : undefined
+                const match = it.match
                 const active = match
                   ? loc.pathname === '/admin/properties' && loc.search.includes(match)
                   : it.to === '/admin'
@@ -170,14 +221,19 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
                       to={it.to}
                       title={collapsed ? it.label : undefined}
                       className={cn(
-                        'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition',
+                        'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition',
                         collapsed && 'justify-center px-0',
                         active ? 'bg-ink-900 text-white shadow-card' : 'text-ink-800 hover:bg-sand',
                         it.to === '/admin/properties/new' && !active && 'text-gold-700',
                       )}
                     >
                       <it.icon className={cn('h-[18px] w-[18px] shrink-0', active && 'text-gold-400')} />
-                      {!collapsed && it.label}
+                      {!collapsed && <span className="flex-1">{it.label}</span>}
+                      {it.badge === 'approvals' && pending > 0 && (
+                        <span className={cn('grid h-5 min-w-5 place-items-center rounded-full bg-gold-500 px-1.5 text-[11px] font-bold text-ink-950', collapsed && 'absolute ml-6 -mt-5')}>
+                          {pending}
+                        </span>
+                      )}
                     </NavLink>
                   </li>
                 )
@@ -192,6 +248,7 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
 
 function TopBar({ onMenu }: { onMenu: () => void }) {
   const { admin, signOutAdmin } = useAuth()
+  const { isStaff } = useRole()
   const nav = useNavigate()
   return (
     <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-4 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
@@ -200,7 +257,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           <Menu className="h-5 w-5" />
         </button>
         <p className="hidden text-sm text-muted sm:block">
-          Super Admin Console · <span className="font-semibold text-ink-900">Prabha Landmarks</span>
+          {isStaff ? 'Staff Console' : admin?.role === 'SUPER_ADMIN' ? 'Super Admin Console' : 'Admin Console'} · <span className="font-semibold text-ink-900">Prabha Landmarks</span>
         </p>
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
@@ -219,7 +276,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
             <p className="text-[11px] text-muted">{admin?.email}</p>
           </div>
           <Link
-            to="/admin/settings#password"
+            to={isStaff ? '/admin/account' : '/admin/settings#password'}
             className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-sand hover:text-ink-900"
             aria-label="Change password"
             title="Change password"
@@ -275,7 +332,7 @@ function AdminLogin() {
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
           <Logo variant="light" className="h-11" />
           <div>
-            <p className="eyebrow">Super Admin Console</p>
+            <p className="eyebrow">Prabha Landmarks Console</p>
             <h1 className="mt-4 max-w-md text-5xl font-medium leading-[1.08]">Manage every landmark from one place.</h1>
             <p className="mt-4 max-w-md text-white/70">Listings, enquiries, customers and approvals for Prabha Sales and Prabha Rentals.</p>
           </div>
@@ -284,7 +341,7 @@ function AdminLogin() {
       <div className="flex items-center justify-center bg-ivory p-6">
         <form onSubmit={submit} className="w-full max-w-sm">
           <Logo className="mb-10 h-10 lg:hidden" />
-          <h2 className="text-3xl font-medium">Admin sign in</h2>
+          <h2 className="text-3xl font-medium">Admin & staff sign in</h2>
           <p className="mt-2 text-sm text-muted">Authorised personnel only. All actions are logged.</p>
           <label className="mt-8 block">
             <span className="field-label">Email</span>

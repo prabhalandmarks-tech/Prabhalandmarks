@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MapPin, Search, Building2, Wallet } from 'lucide-react'
+import { MapPin, Search, Building2, Wallet, Home, KeyRound } from 'lucide-react'
 import { useMeta } from '../lib/queries'
 import { api } from '../lib/api'
 import type { Division } from '../lib/types'
@@ -75,11 +75,6 @@ export function HeroSearch() {
     nav(`/${division === 'SALES' ? 'sales' : 'rentals'}${sp.toString() ? '?' + sp : ''}`)
   }
 
-  const tabCls = (on: boolean) =>
-    cn(
-      'relative px-1 pb-2.5 pt-3 text-sm font-semibold transition',
-      on ? 'text-ink-900 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-gold-500' : 'text-muted hover:text-ink-900',
-    )
   // one compact field: small label above the value, separated by thin dividers on desktop
   const fieldCls = 'flex min-w-0 items-center gap-2.5 px-4 py-2.5 transition hover:bg-sand/60 focus-within:bg-sand/60 md:py-0'
   const labelCls = 'block text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted'
@@ -87,26 +82,40 @@ export function HeroSearch() {
 
   return (
     <div className="w-full max-w-[860px] rounded-2xl bg-white shadow-lift ring-1 ring-black/5">
-      <div className="flex items-center justify-between border-b border-line px-5">
-        <div className="flex gap-6" role="tablist" aria-label="Search type">
-          {(['SALES', 'RENTALS'] as Division[]).map((d) => (
-            <button
-              key={d}
-              type="button"
-              role="tab"
-              aria-selected={division === d}
-              onClick={() => {
-                setDivision(d)
-                setType('')
-                setBudget('')
-              }}
-              className={tabCls(division === d)}
-            >
-              {d === 'SALES' ? 'Buy' : 'Rent'}
-            </button>
-          ))}
+      <div className="flex items-center justify-between gap-4 border-b border-line p-3 sm:px-4">
+        {/* Buy / Rent: a segmented switch with a sliding navy pill */}
+        <div className="relative grid w-full grid-cols-2 rounded-xl bg-sand p-1 sm:w-[300px]" role="tablist" aria-label="Search type">
+          <span
+            aria-hidden
+            className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-ink-900 shadow-card transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)]"
+            style={{ transform: division === 'RENTALS' ? 'translateX(100%)' : 'none' }}
+          />
+          {(['SALES', 'RENTALS'] as Division[]).map((d) => {
+            const on = division === d
+            const Icon = d === 'SALES' ? Home : KeyRound
+            return (
+              <button
+                key={d}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => {
+                  setDivision(d)
+                  setType('')
+                  setBudget('')
+                }}
+                className={cn(
+                  'relative z-10 flex items-center justify-center gap-2 rounded-lg py-2.5 text-[16px] font-bold tracking-wide transition-colors duration-300',
+                  on ? 'text-white' : 'text-ink-800/70 hover:text-ink-900',
+                )}
+              >
+                <Icon className={cn('h-[18px] w-[18px] transition-colors duration-300', on ? 'text-gold-400' : 'text-ink-800/50')} strokeWidth={2.2} />
+                {d === 'SALES' ? 'Buy' : 'Rent'}
+              </button>
+            )
+          })}
         </div>
-        <span className="hidden text-xs text-muted sm:block">
+        <span className="hidden text-right text-xs font-medium text-muted md:block">
           {division === 'SALES' ? 'Homes, plots & commercial for sale' : 'Homes & offices for rent'}
         </span>
       </div>

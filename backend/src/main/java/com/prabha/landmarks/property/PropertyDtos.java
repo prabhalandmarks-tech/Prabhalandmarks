@@ -49,7 +49,8 @@ public final class PropertyDtos {
             Furnishing furnishing, Availability availability, ConstructionStatus constructionStatus,
             String approvalAuthority, boolean featured, ListingStatus status,
             String coverImage, int imageCount, List<String> highlights,
-            long viewCount, Instant publishedAt, Instant updatedAt
+            long viewCount, Instant publishedAt, Instant updatedAt,
+            ReviewStatus reviewStatus, boolean hasPendingChanges
     ) {}
 
     /** Full detail page. */
@@ -71,7 +72,12 @@ public final class PropertyDtos {
             String documentationDetails,
             List<ImageDto> images, List<String> amenities, List<String> highlights,
             List<CustomFieldValue> customFields, Map<String, String> customValues,
-            long viewCount, Instant publishedAt, Instant createdAt, Instant updatedAt
+            long viewCount, Instant publishedAt, Instant createdAt, Instant updatedAt,
+            ReviewStatus reviewStatus, String reviewNote, Instant submittedAt,
+            /** Owner contact. On the public website these are empty unless ownerContactPublic is on. */
+            String ownerName, String ownerPhone, String ownerEmail, boolean ownerContactPublic,
+            /** A staff edit waiting for approval (console only). */
+            PropertyRequest pendingChanges
     ) {}
 
     public record ImageInput(@NotBlank @Size(max = 600) String url, @Size(max = 160) String caption, boolean cover) {}
@@ -126,6 +132,12 @@ public final class PropertyDtos {
             @Size(max = 10) List<@NotBlank @Size(max = 160) String> highlights,
             /** Values for the type's extra fields, by field key. Null leaves them unchanged. */
             @Size(max = 40) Map<@Size(max = 40) String, @Size(max = 300) String> customValues,
+            /** Optional owner contact, for listings the owner handles directly. */
+            @Size(max = 120) String ownerName,
+            @Pattern(regexp = "^$|^\\+?[0-9 ]{10,16}$", message = "Owner phone must be a valid number") String ownerPhone,
+            @Email(message = "Owner email is not valid") @Size(max = 160) String ownerEmail,
+            /** Show the owner's contact on the website. Off by default. */
+            Boolean ownerContactPublic,
             /** DRAFT or PUBLISHED. Defaults to DRAFT. */
             ListingStatus status
     ) {}

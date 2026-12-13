@@ -87,6 +87,19 @@ public class Property {
     private Instant publishedAt;
     private Long createdBy;
 
+    // review of staff work
+    @Enumerated(EnumType.STRING) private ReviewStatus reviewStatus = ReviewStatus.APPROVED;
+    private String reviewNote;
+    /** A staff edit of a live listing, as JSON, waiting for approval. */
+    private String pendingChanges;
+    private Instant submittedAt;
+
+    // owner contact (optional); shown on the website only when ownerContactPublic is on
+    private String ownerName;
+    private String ownerPhone;
+    private String ownerEmail;
+    private boolean ownerContactPublic;
+
     @CreationTimestamp private Instant createdAt;
     @UpdateTimestamp private Instant updatedAt;
 

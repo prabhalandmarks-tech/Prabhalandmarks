@@ -6,13 +6,16 @@ import { api, errorMessage } from '../lib/api'
 import type { Availability, ListingStatus, Page, PropertyCard } from '../lib/types'
 import { AVAILABILITY, cn, formatArea, formatDate, img, priceLabel } from '../lib/format'
 import { ConfirmDialog, EmptyState, ErrorState, Pagination, Spinner } from '../components/ui'
-import { ListingBadge, PageHeader } from './shared'
+import { ListingBadge, PageHeader, ReviewBadge } from './shared'
+import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 
 export default function Properties() {
   const [sp, setSp] = useSearchParams()
   const qc = useQueryClient()
   const toast = useToast()
+  const { admin } = useAuth()
+  const isStaff = admin?.role === 'STAFF'
   const [q, setQ] = useState(sp.get('q') ?? '')
   const [toDelete, setToDelete] = useState<PropertyCard | null>(null)
   const [menu, setMenu] = useState<number | null>(null)
@@ -69,7 +72,7 @@ export default function Properties() {
       { onSuccess: () => toast.success(s === 'PUBLISHED' ? 'Published' : 'Unpublished', p.title) },
     )
 
-  const title = division === 'SALES' ? 'Sales Management' : division === 'RENTALS' ? 'Rental Management' : 'All Properties'
+  const title = isStaff ? 'My listings' : division === 'SALES' ? 'Sales Management' : division === 'RENTALS' ? 'Rental Management' : 'All Properties'
 
   return (
     <>
@@ -164,9 +167,9 @@ export default function Properties() {
                             {p.code} · {p.propertyTypeLabel} · {p.locality ?? '—'}
                             {p.area != null && ` · ${formatArea(p.area, p.areaUnit)}`}
                           </p>
-                          <p className={cn('text-[11px]', p.imageCount < 5 ? 'font-semibold text-amber-700' : 'text-muted')}>
+                          <p className={cn('text-[11px]', p.imageCount < 6 ? 'font-semibold text-amber-700' : 'text-muted')}>
                             {p.imageCount} photo{p.imageCount === 1 ? '' : 's'}
-                            {p.imageCount < 5 && ' · needs 5 to publish'} · {p.viewCount} views
+                            {p.imageCount < 6 && ' · needs 6 to publish'} · {p.viewCount} views
                           </p>
                         </div>
                       </div>
@@ -183,8 +186,12 @@ export default function Properties() {
                     </td>
                     <td className="px-3 py-3">
                       <ListingBadge s={p.status} />
+                      <ReviewBadge s={p.reviewStatus} edit={p.hasPendingChanges} />
                     </td>
                     <td className="px-3 py-3">
+                      {isStaff ? (
+                        <span className="text-xs font-semibold">{AVAILABILITY[p.availability]}</span>
+                      ) : (
                       <select
                         value={p.availability}
                         onChange={(e) =>
@@ -203,8 +210,12 @@ export default function Properties() {
                             </option>
                           ))}
                       </select>
+                      )}
                     </td>
                     <td className="px-3 py-3 text-center">
+                      {isStaff ? (
+                        <Star className={cn('mx-auto h-5 w-5', p.featured ? 'fill-current text-gold-500' : 'text-slate-200')} />
+                      ) : (
                       <button
                         onClick={() => action.mutate({ id: p.id, path: 'featured', body: { featured: !p.featured } })}
                         className={cn('rounded-lg p-2 transition', p.featured ? 'text-gold-500 hover:bg-gold-100' : 'text-slate-300 hover:bg-sand hover:text-gold-500')}
@@ -213,6 +224,7 @@ export default function Properties() {
                       >
                         <Star className={cn('h-5 w-5', p.featured && 'fill-current')} />
                       </button>
+                      )}
                     </td>
                     <td className="px-3 py-3 text-xs text-muted">{formatDate(p.updatedAt)}</td>
                     <td className="px-5 py-3">
@@ -220,7 +232,7 @@ export default function Properties() {
                         <Link to={`/admin/properties/${p.id}/edit`} className="rounded-lg p-2 text-ink-700 hover:bg-sand" title="Edit">
                           <Pencil className="h-4 w-4" />
                         </Link>
-                        {p.status === 'PUBLISHED' ? (
+                        {isStaff ? null : p.status === 'PUBLISHED' ? (
                           <button onClick={() => status(p, 'UNPUBLISHED')} className="rounded-lg p-2 text-ink-700 hover:bg-sand" title="Unpublish">
                             <EyeOff className="h-4 w-4" />
                           </button>
@@ -239,6 +251,7 @@ export default function Properties() {
                                 <ExternalLink className="h-4 w-4" /> View on website
                               </a>
                             )}
+                            {(!isStaff || !p.publishedAt) && (
                             <button
                               onClick={() => {
                                 setMenu(null)
@@ -248,6 +261,7 @@ export default function Properties() {
                             >
                               <Trash2 className="h-4 w-4" /> Delete
                             </button>
+                            )}
                           </div>
                         )}
                       </div>

@@ -36,6 +36,15 @@ public class User {
     /** Agreed to receive property updates on WhatsApp. */
     private boolean whatsappOptIn;
 
+    // staff (employee) details, filled in by the Super Admin when onboarding
+    private String designation;
+    private String employeeCode;
+    private String panNumber;
+    private String aadhaarNumber;
+    private String address;
+    private java.time.LocalDate joinedOn;
+    private Long createdBy;
+
     @CreationTimestamp
     private Instant createdAt;
 
@@ -44,5 +53,14 @@ public class User {
 
     public boolean isAdmin() {
         return role == Role.ADMIN || role == Role.SUPER_ADMIN;
+    }
+
+    public boolean isStaff() {
+        return role == Role.STAFF;
+    }
+
+    /** Admins and staff sign in to the console with email + password. */
+    public boolean canUseConsole() {
+        return isAdmin() || isStaff();
     }
 }

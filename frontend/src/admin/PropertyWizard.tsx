@@ -28,6 +28,7 @@ import { useMeta } from '../lib/queries'
 import { AREA_UNIT, CONSTRUCTION, FURNISHING, AVAILABILITY, cn, formatArea, img, priceLabel } from '../lib/format'
 import { Field, Spinner } from '../components/ui'
 import { useToast } from '../lib/toast'
+import { useAuth } from '../lib/auth'
 
 /* ------------------------------------------------------------------ model */
 
@@ -47,6 +48,7 @@ const EMPTY: F = {
   possessionDate: '', ageYears: '', officeConfig: '', parking: '', securityDeposit: '', maintenanceCharges: '',
   furnishing: '', leaseDurationMonths: '', availableFrom: '', tenantPreference: '',
   approvalAuthority: '', approvalType: '', approvalNumber: '', reraNumber: '', documentationDetails: '',
+  ownerName: '', ownerPhone: '', ownerEmail: '', ownerContactPublic: false,
 }
 
 const NUMERIC = ['latitude', 'longitude', 'price', 'area', 'plotArea', 'builtUpArea', 'bedrooms', 'bathrooms', 'balconies', 'floors', 'floorNumber', 'ageYears', 'securityDeposit', 'maintenanceCharges', 'leaseDurationMonths']
@@ -65,6 +67,8 @@ export default function PropertyWizard() {
   const nav = useNavigate()
   const qc = useQueryClient()
   const toast = useToast()
+  const { admin } = useAuth()
+  const isStaff = admin?.role === 'STAFF'
   const { data: meta } = useMeta()
   const { data: allTypes } = useQuery({ queryKey: ['admin', 'types'], queryFn: () => api<PropertyType[]>('/api/admin/property-types') })
 
@@ -94,17 +98,24 @@ export default function PropertyWizard() {
     setLoadedId(p.id)
     setDivision(p.division)
     setCategory(p.category)
+    // A staff edit waiting for approval is shown instead of the live version, so it can be revised.
+    const src = (p.pendingChanges ?? p) as unknown as Record<string, unknown> & {
+      images?: { url: string; caption?: string | null; cover: boolean }[]
+      amenities?: string[]
+      highlights?: string[]
+      customValues?: Record<string, string> | null
+    }
     const next: F = { ...EMPTY }
     for (const k of Object.keys(EMPTY)) {
-      const v = (p as unknown as Record<string, unknown>)[k]
+      const v = src[k]
       if (v === null || v === undefined) continue
       next[k] = typeof v === 'boolean' ? v : String(v)
     }
     setF(next)
-    setImages(p.images.map((i) => ({ url: i.url, caption: i.caption ?? '', cover: i.cover })))
-    setAmenities(p.amenities)
-    setCustom(p.customValues ?? {})
-    setHighlights(p.highlights)
+    setImages((src.images ?? []).map((i) => ({ url: i.url, caption: i.caption ?? '', cover: i.cover })))
+    setAmenities(src.amenities ?? [])
+    setCustom(src.customValues ?? {})
+    setHighlights(src.highlights ?? [])
     setCurrentStatus(p.status)
     setCode(p.code)
     setStep(3)
@@ -203,6 +214,11 @@ export default function PropertyWizard() {
       qc.invalidateQueries({ queryKey: ['properties'] })
       qc.invalidateQueries({ queryKey: ['property', r.code] })
       qc.invalidateQueries({ queryKey: ['meta'] })
+      if (isStaff) {
+        toast.success('Sent for approval', `${r.code} · An admin will review it before it goes live.`)
+        nav('/admin/properties')
+        return
+      }
       toast.success(
         status === 'PUBLISHED' ? 'Property published' : status === 'DRAFT' ? 'Saved as draft' : 'Property unpublished',
         `${r.code} · ${r.title}`,
@@ -237,6 +253,20 @@ export default function PropertyWizard() {
           </span>
         )}
       </div>
+
+      {p?.reviewStatus === 'PENDING' && (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <b>Waiting for approval.</b>{' '}
+          {p.pendingChanges
+            ? 'These changes were sent by staff. The website shows the approved version until an admin approves them.'
+            : 'This listing was sent by staff and is not on the website yet.'}
+        </div>
+      )}
+      {p?.reviewStatus === 'REJECTED' && (
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <b>Sent back by admin.</b> {p.reviewNote || 'Please review the details and submit again.'}
+        </div>
+      )}
 
       {/* stepper */}
       <ol className="mb-8 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -447,7 +477,7 @@ export default function PropertyWizard() {
                     .map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
               </Field>
-              <Toggle label="Mark as featured (shown on homepage)" checked={!!f.featured} onChange={(v) => set('featured', v)} />
+              {!isStaff && <Toggle label="Mark as featured (shown on homepage)" checked={!!f.featured} onChange={(v) => set('featured', v)} />}
 
               {typeFields.length > 0 && (
                 <>
@@ -461,9 +491,11 @@ export default function PropertyWizard() {
                       onChange={(v) => setCustom((c) => ({ ...c, [cf.key]: v }))}
                     />
                   ))}
-                  <p className="text-xs text-muted sm:col-span-2">
-                    These fields are set per property type in <Link to="/admin/categories" className="font-semibold underline">Categories</Link>.
-                  </p>
+                  {!isStaff && (
+                    <p className="text-xs text-muted sm:col-span-2">
+                      These fields are set per property type in <Link to="/admin/categories" className="font-semibold underline">Categories</Link>.
+                    </p>
+                  )}
                 </>
               )}
 
@@ -520,13 +552,40 @@ export default function PropertyWizard() {
               <Field label="Documentation details" className="sm:col-span-2" hint="Title status, link documents, EC, registration notes. Shown on the property page.">
                 <textarea rows={3} className="input" value={String(f.documentationDetails)} onChange={(e) => set('documentationDetails', e.target.value)} />
               </Field>
+
+              <SubHead>Owner details (optional)</SubHead>
+              <p className="-mt-2 text-sm text-muted sm:col-span-2">
+                For properties the owner handles directly. Kept private unless you switch on “Show owner contact on the website”.
+              </p>
+              <Field label="Owner name" error={errors.ownerName}>
+                <input className={inp(errors.ownerName)} value={String(f.ownerName)} onChange={(e) => set('ownerName', e.target.value)} />
+              </Field>
+              <Field label="Owner phone" error={errors.ownerPhone}>
+                <input className={inp(errors.ownerPhone)} inputMode="tel" value={String(f.ownerPhone)} onChange={(e) => set('ownerPhone', e.target.value.replace(/[^\d+ ]/g, ''))} placeholder="+91 98765 43210" />
+              </Field>
+              <Field label="Owner email" error={errors.ownerEmail}>
+                <input className={inp(errors.ownerEmail)} type="email" value={String(f.ownerEmail)} onChange={(e) => set('ownerEmail', e.target.value)} />
+              </Field>
+              <div className="flex items-end">
+                <Toggle
+                  label="Show owner contact on the website"
+                  checked={!!f.ownerContactPublic}
+                  onChange={(v) => set('ownerContactPublic', v)}
+                />
+              </div>
+              {!!f.ownerContactPublic && !String(f.ownerPhone).trim() && !String(f.ownerEmail).trim() && (
+                <p className="field-error sm:col-span-2">Add the owner’s phone or email to show it on the website.</p>
+              )}
             </div>
           </StepIntro>
         )}
 
         {/* STEP 7: review */}
         {step === 6 && (
-          <StepIntro title="Review & publish" sub="Check the preview. Save as a draft any time; publishing requires the checklist.">
+          <StepIntro
+            title={isStaff ? 'Review & submit' : 'Review & publish'}
+            sub={isStaff ? 'Check the preview, then send it to an admin for approval.' : 'Check the preview. Save as a draft any time; publishing requires the checklist.'}
+          >
             <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
               <div className="overflow-hidden rounded-2xl border border-line">
                 <div className="relative aspect-[16/10] bg-sand">
@@ -577,6 +636,17 @@ export default function PropertyWizard() {
                     ))}
                   </ul>
                 </div>
+                {isStaff ? (
+                <div className="mt-4 grid gap-3">
+                  <p className="rounded-xl bg-sand px-4 py-3 text-sm text-ink-800">
+                    An admin reviews every listing before it goes on the website.
+                    {editing && currentStatus === 'PUBLISHED' && ' The live listing stays as it is until your changes are approved.'}
+                  </p>
+                  <button className="btn-primary py-3.5" disabled={!!saving} onClick={() => save('DRAFT')}>
+                    {saving && <Loader2 className="h-4 w-4 animate-spin" />} Submit for approval
+                  </button>
+                </div>
+                ) : (
                 <div className="mt-4 grid gap-3">
                   <button className="btn-primary py-3.5" disabled={!publishable || !!saving} onClick={() => save('PUBLISHED')}>
                     {saving === 'PUBLISHED' && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -592,6 +662,7 @@ export default function PropertyWizard() {
                     </button>
                   )}
                 </div>
+                )}
               </div>
             </div>
           </StepIntro>
@@ -606,7 +677,7 @@ export default function PropertyWizard() {
         <div className="flex gap-2">
           {step >= 3 && step < 6 && (
             <button className="btn-ghost hidden sm:inline-flex" disabled={!!saving} onClick={() => save(editing && currentStatus !== 'DRAFT' ? (currentStatus as 'PUBLISHED') : 'DRAFT')}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />} {editing ? 'Save changes' : 'Save draft'}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />} {isStaff ? 'Submit for approval' : editing ? 'Save changes' : 'Save draft'}
             </button>
           )}
           {step < 6 && (

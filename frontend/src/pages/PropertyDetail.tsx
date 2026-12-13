@@ -234,6 +234,12 @@ export default function PropertyDetail() {
               </DetailSection>
             )}
 
+            {p.ownerContactPublic && (
+              <div className="lg:hidden">
+                <OwnerCard p={p} />
+              </div>
+            )}
+
             <DetailSection title="Location">
               <p className="mb-4 flex items-center gap-2 text-sm text-ink-800">
                 <MapPin className="h-4 w-4 text-gold-600" />
@@ -270,11 +276,14 @@ export default function PropertyDetail() {
                     <Share2 className="h-4 w-4" /> Share
                   </button>
                 </div>
-                <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  Owner details are kept private. A Prabha advisor will contact you with complete information.
-                </p>
+                {!p.ownerContactPublic && (
+                  <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    Owner details are kept private. A Prabha advisor will contact you with complete information.
+                  </p>
+                )}
               </div>
+              {p.ownerContactPublic && <OwnerCard p={p} />}
               {(phone || whatsapp) && (
                 <div className="rounded-2xl bg-ink-900 p-6 text-white">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">Talk to an advisor</p>
@@ -542,5 +551,29 @@ function InterestModal({ open, onClose, property }: { open: boolean; onClose: ()
         </div>
       )}
     </Modal>
+  )
+}
+
+/** Shown only when the listing is handled by the owner and they agreed to share their contact. */
+function OwnerCard({ p }: { p: Detail }) {
+  const tel = p.ownerPhone?.replace(/[^\d+]/g, '')
+  return (
+    <div className="rounded-2xl border border-gold-200 bg-gold-100/60 p-6">
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-700">Contact the owner directly</p>
+      {p.ownerName && <p className="mt-2 text-lg font-semibold text-ink-900">{p.ownerName}</p>}
+      <div className="mt-3 grid gap-2">
+        {tel && (
+          <a href={`tel:${tel}`} className="btn-primary">
+            <Phone className="h-4 w-4" /> {p.ownerPhone}
+          </a>
+        )}
+        {p.ownerEmail && (
+          <a href={`mailto:${p.ownerEmail}`} className="btn-outline">
+            {p.ownerEmail}
+          </a>
+        )}
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted">This property is handled by its owner. Prabha advisors can still help with visits and paperwork.</p>
+    </div>
   )
 }

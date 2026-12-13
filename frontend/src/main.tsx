@@ -30,3 +30,20 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 )
+
+// Let the brand intro (index.html) play for about two seconds, then lift it like a curtain.
+const intro = document.getElementById('intro')
+if (intro) {
+  if (document.documentElement.classList.contains('no-intro')) intro.remove()
+  else {
+    window.setTimeout(() => {
+      intro.classList.add('intro-out')
+      try {
+        sessionStorage.setItem('pl.intro', '1')
+      } catch {
+        /* private mode: the intro may show again, which is fine */
+      }
+      window.setTimeout(() => intro.remove(), 900)
+    }, Math.max(250, 2300 - performance.now()))
+  }
+}

@@ -48,7 +48,7 @@ public class AdminController {
                             long enquiriesTotal, long enquiriesNew, long enquiriesThisWeek, long customers,
                             List<DayCount> enquiryTrend, List<PropertyCard> recentProperties,
                             List<AdminEnquiryDto> recentEnquiries, List<AuditDto> recentActivity,
-                            boolean emailConfigured) {}
+                            boolean emailConfigured, long pendingApprovals) {}
 
     public record AdminUserDto(UserDto user, long enquiries) {}
 
@@ -106,7 +106,8 @@ public class AdminController {
                 propertyService.search(recent, 0, 6, false).content(),
                 enquiryService.recent(6),
                 audit.recent(8),
-                notifications.isConfigured());
+                notifications.isConfigured(),
+                properties.countByReviewStatus(com.prabha.landmarks.property.Enums.ReviewStatus.PENDING));
     }
 
     // -------------------------------------------------------------- enquiries

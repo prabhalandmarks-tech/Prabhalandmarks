@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { EnquiryStatus, ListingStatus, NotificationStatus } from '../lib/types'
+import type { EnquiryStatus, ListingStatus, NotificationStatus, ReviewStatus } from '../lib/types'
 import { cn } from '../lib/format'
 
 export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
@@ -33,6 +33,15 @@ const LISTING: Record<ListingStatus, string> = {
   DRAFT: 'bg-amber-50 text-amber-700 ring-amber-200',
   UNPUBLISHED: 'bg-slate-100 text-slate-600 ring-slate-200',
 }
+export function ReviewBadge({ s, edit }: { s: ReviewStatus | null | undefined; edit?: boolean }) {
+  if (!s || s === 'APPROVED') return null
+  return (
+    <span className={cn('badge mt-1 block w-fit', s === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700')}>
+      {s === 'PENDING' ? (edit ? 'Edit awaiting approval' : 'Awaiting approval') : 'Sent back'}
+    </span>
+  )
+}
+
 export function ListingBadge({ s }: { s: ListingStatus }) {
   return <span className={cn('badge ring-1', LISTING[s])}>{s.toLowerCase()}</span>
 }

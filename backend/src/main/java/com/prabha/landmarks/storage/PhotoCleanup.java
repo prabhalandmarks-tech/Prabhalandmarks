@@ -50,6 +50,7 @@ public class PhotoCleanup {
         for (String url : e.urls()) {
             if (url == null || !url.startsWith(PREFIX)) continue;
             if (properties.countImageUses(url) > 0) continue; // still used by another listing
+            if (properties.pendingChangeTexts().stream().anyMatch(t -> t.contains(url))) continue; // in an edit awaiting approval
             deleteWithVariants(url);
         }
     }
@@ -59,6 +60,7 @@ public class PhotoCleanup {
         Path dir = root.resolve("properties");
         if (!Files.isDirectory(dir)) return;
         Set<String> used = new HashSet<>(properties.uploadedImageUrls());
+        List<String> held = properties.pendingChangeTexts();
         Instant cutoff = Instant.now().minus(GRACE);
         int removed = 0;
         try (Stream<Path> files = Files.walk(dir)) {
@@ -67,7 +69,8 @@ public class PhotoCleanup {
                 if (name.startsWith(".") || ImageVariants.match(name).matches()) continue; // variants go with their original
                 if (Files.getLastModifiedTime(f).toInstant().isAfter(cutoff)) continue;
                 String url = PREFIX + root.relativize(f).toString().replace('\\', '/');
-                if (!used.contains(url) && deleteWithVariants(url)) removed++;
+                if (used.contains(url) || held.stream().anyMatch(t -> t.contains(url))) continue;
+                if (deleteWithVariants(url)) removed++;
             }
         } catch (IOException ex) {
             log.warn("Photo sweep failed: {}", ex.toString());

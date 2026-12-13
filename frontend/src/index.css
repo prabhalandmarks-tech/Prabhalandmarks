@@ -71,9 +71,9 @@
   .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold-600;
+    @apply inline-flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[0.2em] text-gold-600 sm:text-[13px];
   }
-  .eyebrow::before { content: ""; @apply h-px w-6 bg-gold-500; }
+  .eyebrow::before { content: ""; @apply h-0.5 w-7 rounded-full bg-gold-500; }
 
   .btn, .btn-primary, .btn-gold, .btn-outline, .btn-ghost, .btn-light, .btn-danger {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition

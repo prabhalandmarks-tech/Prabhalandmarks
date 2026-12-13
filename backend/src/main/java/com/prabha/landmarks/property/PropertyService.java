@@ -32,10 +32,13 @@ public class PropertyService {
     private final org.springframework.context.ApplicationEventPublisher events;
     private final com.prabha.landmarks.common.PublicCache cache;
     private final ViewCounter views;
+    private final tools.jackson.databind.json.JsonMapper json;
 
     public PropertyService(PropertyRepository repo, TaxonomyService taxonomy, AuditService audit,
                            org.springframework.context.ApplicationEventPublisher events,
-                           com.prabha.landmarks.common.PublicCache cache, ViewCounter views) {
+                           com.prabha.landmarks.common.PublicCache cache, ViewCounter views,
+                           tools.jackson.databind.json.JsonMapper json) {
+        this.json = json;
         this.events = events;
         this.cache = cache;
         this.views = views;
@@ -63,7 +66,7 @@ public class PropertyService {
     @Transactional(readOnly = true)
     public PropertyDetail getPublished(String code) {
         PropertyDetail d = cache.get("detail:" + code, () -> repo.findByCodeAndStatus(code, ListingStatus.PUBLISHED)
-                .map(this::toDetail).orElse(null));
+                .map(this::toPublicDetail).orElse(null));
         if (d == null) throw ApiException.notFound("Property");
         views.record(d.id()); // saved in batches every 30 s
         return d;
@@ -95,6 +98,29 @@ public class PropertyService {
         return toDetail(load(id));
     }
 
+    /** Console read. Staff only see listings they added. */
+    @Transactional(readOnly = true)
+    public PropertyDetail consoleGet(Long id, Long userId, boolean staff) {
+        Property p = load(id);
+        if (staff) requireOwner(p, userId);
+        return toDetail(p);
+    }
+
+    /** A staff member's own listings, newest first. */
+    @Transactional(readOnly = true)
+    public PageResponse<PropertyCard> searchOwnedBy(PropertySearch s, Long ownerId, int page, int size) {
+        PageRequest pr = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 48), s.toSort(true));
+        org.springframework.data.jpa.domain.Specification<Property> mine =
+                (root, q, cb) -> cb.equal(root.get("createdBy"), ownerId);
+        return PageResponse.of(repo.findAll(s.toSpecification(false).and(mine), pr), this::toCard);
+    }
+
+    /** Listings waiting for admin approval, oldest first. */
+    @Transactional(readOnly = true)
+    public List<Property> pendingReview() {
+        return repo.findByReviewStatusOrderBySubmittedAtAsc(ReviewStatus.PENDING);
+    }
+
     @Transactional(readOnly = true)
     public Property load(Long id) {
         return repo.findById(id).orElseThrow(() -> ApiException.notFound("Property"));
@@ -104,31 +130,129 @@ public class PropertyService {
 
     @Transactional
     public PropertyDetail create(PropertyRequest req, Long adminId) {
+        return create(req, adminId, false);
+    }
+
+    /** Staff listings start as drafts waiting for approval; admins choose draft or published. */
+    @Transactional
+    public PropertyDetail create(PropertyRequest req, Long userId, boolean staff) {
         cache.invalidate();
         Property p = new Property();
-        p.setCreatedBy(adminId);
+        p.setCreatedBy(userId);
         String prefix = req.division() == Division.SALES ? "PLS" : "PLR";
         p.setCode(prefix + repo.nextCodeSequence());
-        apply(p, req);
-        ListingStatus target = req.status() == null ? ListingStatus.DRAFT : req.status();
-        transition(p, target);
+        apply(p, req, staff);
+        if (staff) {
+            p.setStatus(ListingStatus.DRAFT);
+            markSubmitted(p);
+        } else {
+            transition(p, req.status() == null ? ListingStatus.DRAFT : req.status());
+        }
         p = repo.save(p);
-        audit.log("PROPERTY_CREATED", "PROPERTY", p.getCode(), p.getTitle() + " [" + p.getStatus() + "]");
+        audit.log(staff ? "PROPERTY_SUBMITTED" : "PROPERTY_CREATED", "PROPERTY", p.getCode(),
+                p.getTitle() + " [" + (staff ? "awaiting approval" : p.getStatus()) + "]");
         return toDetail(p);
     }
 
     @Transactional
     public PropertyDetail update(Long id, PropertyRequest req) {
+        return update(id, req, null, false);
+    }
+
+    /**
+     * Admins save straight away. A staff edit of a live listing is held as pending changes, so the
+     * website keeps the approved version until an admin approves; other staff edits apply to the
+     * (not yet public) listing and send it back for approval.
+     */
+    @Transactional
+    public PropertyDetail update(Long id, PropertyRequest req, Long userId, boolean staff) {
         cache.invalidate();
         Property p = load(id);
+        if (staff) requireOwner(p, userId);
         if (p.getDivision() != req.division()) {
             throw ApiException.badRequest("DIVISION_LOCKED",
                     "A listing cannot move between Sales and Rentals. Create a new listing instead.");
         }
-        apply(p, req);
+        if (staff) {
+            if (p.getStatus() == ListingStatus.PUBLISHED) {
+                taxonomy.require(req.division(), req.category(), req.propertyType());
+                validateImages(req.images() == null ? List.of() : req.images());
+                p.setPendingChanges(json.writeValueAsString(req));
+            } else {
+                apply(p, req, true);
+                p.setPendingChanges(null);
+            }
+            markSubmitted(p);
+            audit.log("PROPERTY_SUBMITTED", "PROPERTY", p.getCode(), p.getTitle() + " [awaiting approval]");
+            return toDetail(p);
+        }
+        apply(p, req, false);
+        // an admin saving the listing settles any staff edit that was waiting
+        p.setPendingChanges(null);
+        p.setReviewStatus(ReviewStatus.APPROVED);
+        p.setReviewNote(null);
         transition(p, req.status() == null ? p.getStatus() : req.status());
         audit.log("PROPERTY_UPDATED", "PROPERTY", p.getCode(), p.getTitle() + " [" + p.getStatus() + "]");
         return toDetail(p);
+    }
+
+    /** Approves staff work: applies a held edit, or (optionally) publishes a new listing. */
+    @Transactional
+    public PropertyDetail approve(Long id, boolean publish) {
+        cache.invalidate();
+        Property p = load(id);
+        if (p.getReviewStatus() != ReviewStatus.PENDING) {
+            throw ApiException.badRequest("NOT_PENDING", "This listing is not waiting for approval");
+        }
+        String held = p.getPendingChanges();
+        if (held != null) {
+            apply(p, json.readValue(held, PropertyRequest.class), true);
+            p.setPendingChanges(null);
+            if (p.getStatus() == ListingStatus.PUBLISHED) validateForPublish(p);
+        }
+        if (publish) transition(p, ListingStatus.PUBLISHED);
+        p.setReviewStatus(ReviewStatus.APPROVED);
+        p.setReviewNote(null);
+        audit.log("PROPERTY_APPROVED", "PROPERTY", p.getCode(), p.getTitle() + " [" + p.getStatus() + "]");
+        return toDetail(p);
+    }
+
+    /** Sends staff work back with a note. A live listing keeps showing its approved version. */
+    @Transactional
+    public PropertyDetail reject(Long id, String note) {
+        Property p = load(id);
+        if (p.getReviewStatus() != ReviewStatus.PENDING) {
+            throw ApiException.badRequest("NOT_PENDING", "This listing is not waiting for approval");
+        }
+        p.setReviewStatus(ReviewStatus.REJECTED);
+        p.setReviewNote(trim(note));
+        audit.log("PROPERTY_REJECTED", "PROPERTY", p.getCode(), p.getTitle() + (blank(note) ? "" : ": " + note.trim()));
+        return toDetail(p);
+    }
+
+    private void markSubmitted(Property p) {
+        p.setReviewStatus(ReviewStatus.PENDING);
+        p.setReviewNote(null);
+        p.setSubmittedAt(Instant.now());
+    }
+
+    private static void requireOwner(Property p, Long userId) {
+        if (userId == null || !userId.equals(p.getCreatedBy())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "NOT_YOUR_LISTING", "You can only work on listings you added");
+        }
+    }
+
+    @Transactional
+    public void delete(Long id, Long userId, boolean staff) {
+        if (staff) {
+            Property p = load(id);
+            requireOwner(p, userId);
+            if (p.getPublishedAt() != null) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "NOT_ALLOWED",
+                        "This listing has been on the website. Ask an admin to remove it.");
+            }
+        }
+        delete(id);
     }
 
     @Transactional
@@ -175,6 +299,11 @@ public class PropertyService {
     private void transition(Property p, ListingStatus target) {
         if (target == ListingStatus.PUBLISHED) {
             validateForPublish(p);
+            // an admin publishing staff work approves it
+            if (p.getReviewStatus() == ReviewStatus.PENDING && p.getPendingChanges() == null) {
+                p.setReviewStatus(ReviewStatus.APPROVED);
+                p.setReviewNote(null);
+            }
             if (p.getPublishedAt() == null) p.setPublishedAt(Instant.now());
         }
         p.setStatus(target);
@@ -202,7 +331,7 @@ public class PropertyService {
         }
     }
 
-    private void apply(Property p, PropertyRequest r) {
+    private void apply(Property p, PropertyRequest r, boolean staff) {
         TypeDto type = taxonomy.require(r.division(), r.category(), r.propertyType());
         p.setTitle(r.title().trim());
         p.setDescription(trim(r.description()));
@@ -210,7 +339,7 @@ public class PropertyService {
         p.setCategory(r.category());
         p.setPropertyType(type.code());
         if (r.availability() != null) p.setAvailability(r.availability());
-        if (r.featured() != null) p.setFeatured(r.featured());
+        if (r.featured() != null && !staff) p.setFeatured(r.featured());
         p.setLocality(trim(r.locality()));
         p.setAddress(trim(r.address()));
         p.setCity(trim(r.city()));
@@ -242,6 +371,11 @@ public class PropertyService {
         p.setApprovalNumber(trim(r.approvalNumber()));
         p.setReraNumber(trim(r.reraNumber()));
         p.setDocumentationDetails(trim(r.documentationDetails()));
+        p.setOwnerName(trim(r.ownerName()));
+        p.setOwnerPhone(trim(r.ownerPhone()));
+        p.setOwnerEmail(trim(r.ownerEmail()));
+        p.setOwnerContactPublic(Boolean.TRUE.equals(r.ownerContactPublic())
+                && !(blank(p.getOwnerPhone()) && blank(p.getOwnerEmail())));
 
         if (r.division() == Division.RENTALS) {
             p.setSecurityDeposit(r.securityDeposit());
@@ -305,7 +439,7 @@ public class PropertyService {
         }
     }
 
-    private void replaceImages(Property p, List<ImageInput> inputs) {
+    private static void validateImages(List<ImageInput> inputs) {
         if (inputs.size() > MAX_IMAGES) {
             throw ApiException.badRequest("TOO_MANY_IMAGES", "A listing can have at most " + MAX_IMAGES + " photos");
         }
@@ -319,6 +453,11 @@ public class PropertyService {
         if (new LinkedHashSet<>(wanted).size() != wanted.size()) {
             throw ApiException.badRequest("DUPLICATE_IMAGE", "The same photo was added twice");
         }
+    }
+
+    private void replaceImages(Property p, List<ImageInput> inputs) {
+        validateImages(inputs);
+        List<String> wanted = inputs.stream().map(i -> i.url().trim()).toList();
         // keep existing rows where the URL is unchanged, so ids stay stable
         List<PropertyImage> existing = new ArrayList<>(p.getImages());
         List<String> released = existing.stream().map(PropertyImage::getUrl).filter(u -> !wanted.contains(u)).toList();
@@ -355,16 +494,37 @@ public class PropertyService {
                 p.getAvailability(), p.getConstructionStatus(), p.getApprovalAuthority(), p.isFeatured(),
                 p.getStatus(), p.coverUrl(), p.getImages().size(),
                 p.getHighlights().stream().limit(3).toList(),
-                p.getViewCount(), p.getPublishedAt(), p.getUpdatedAt());
+                p.getViewCount(), p.getPublishedAt(), p.getUpdatedAt(),
+                p.getReviewStatus(), p.getPendingChanges() != null);
     }
 
+    /** Console view: everything, including the owner contact and any held staff edit. */
     public PropertyDetail toDetail(Property p) {
+        return toDetail(p, false);
+    }
+
+    /** Website view: no exact address, no review data, owner contact only when the owner allows it. */
+    public PropertyDetail toPublicDetail(Property p) {
+        return toDetail(p, true);
+    }
+
+    private PropertyRequest heldChanges(Property p) {
+        if (p.getPendingChanges() == null) return null;
+        try {
+            return json.readValue(p.getPendingChanges(), PropertyRequest.class);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private PropertyDetail toDetail(Property p, boolean website) {
+        boolean showOwner = !website || p.isOwnerContactPublic();
         TypeDto t = taxonomy.find(p.getDivision(), p.getCategory(), p.getPropertyType()).orElse(null);
         return new PropertyDetail(p.getId(), p.getCode(), p.getTitle(), p.getDescription(),
                 p.getDivision(), p.getCategory(), p.getPropertyType(), t == null ? p.getPropertyType() : t.label(),
                 t != null && t.hasRooms(), t != null && t.isLand(), t != null && t.isOffice(),
                 p.getStatus(), p.getAvailability(), p.isFeatured(),
-                p.getLocality(), p.getAddress(), p.getCity(), p.getState(), p.getPincode(),
+                p.getLocality(), website ? null : p.getAddress(), p.getCity(), p.getState(), p.getPincode(),
                 p.getLatitude(), p.getLongitude(),
                 p.getPrice(), p.isPriceNegotiable(), p.getArea(), p.getAreaUnit(),
                 p.getPlotArea(), p.getBuiltUpArea(), p.getPlotDimensions(),
@@ -382,7 +542,12 @@ public class PropertyService {
                         .map(f -> new PropertyDtos.CustomFieldValue(f.key(), f.label(), f.type(), p.getCustomValues().get(f.key()), f.unit()))
                         .toList(),
                 java.util.Map.copyOf(p.getCustomValues()),
-                p.getViewCount(), p.getPublishedAt(), p.getCreatedAt(), p.getUpdatedAt());
+                p.getViewCount(), p.getPublishedAt(), p.getCreatedAt(), p.getUpdatedAt(),
+                website ? null : p.getReviewStatus(), website ? null : p.getReviewNote(),
+                website ? null : p.getSubmittedAt(),
+                showOwner ? p.getOwnerName() : null, showOwner ? p.getOwnerPhone() : null,
+                showOwner ? p.getOwnerEmail() : null, p.isOwnerContactPublic(),
+                website ? null : heldChanges(p));
     }
 
     private static String trim(String s) {

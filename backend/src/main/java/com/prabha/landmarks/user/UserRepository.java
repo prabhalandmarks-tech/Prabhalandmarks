@@ -16,6 +16,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByRole(Role role);
 
+    java.util.List<User> findByRole(Role role, org.springframework.data.domain.Sort sort);
+
     @Query("""
             select u from User u
             where u.role = :role

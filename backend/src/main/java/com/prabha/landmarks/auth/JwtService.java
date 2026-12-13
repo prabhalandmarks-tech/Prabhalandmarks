@@ -22,7 +22,7 @@ public class JwtService {
 
     public String issue(User user) {
         Instant now = Instant.now();
-        long ttl = user.isAdmin() ? props.jwt().adminTtlHours() : props.jwt().userTtlHours();
+        long ttl = user.canUseConsole() ? props.jwt().adminTtlHours() : props.jwt().userTtlHours();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("prabha-landmarks")
                 .issuedAt(now)

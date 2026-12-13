@@ -5,7 +5,8 @@ export type Availability = 'AVAILABLE' | 'UNDER_OFFER' | 'SOLD' | 'RENTED' | 'CO
 export type Furnishing = 'UNFURNISHED' | 'SEMI_FURNISHED' | 'FULLY_FURNISHED'
 export type ConstructionStatus = 'READY_TO_MOVE' | 'UNDER_CONSTRUCTION' | 'NEW_LAUNCH'
 export type AreaUnit = 'SQFT' | 'SQYD' | 'SQM' | 'ACRE' | 'GUNTA'
-export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN'
+export type Role = 'USER' | 'STAFF' | 'ADMIN' | 'SUPER_ADMIN'
+export type ReviewStatus = 'APPROVED' | 'PENDING' | 'REJECTED'
 
 export interface Page<T> {
   content: T[]
@@ -82,6 +83,8 @@ export interface PropertyCard {
   viewCount: number
   publishedAt: string | null
   updatedAt: string | null
+  reviewStatus: ReviewStatus
+  hasPendingChanges: boolean
 }
 
 export interface PropertyImage {
@@ -151,6 +154,15 @@ export interface PropertyDetail {
   publishedAt: string | null
   createdAt: string
   updatedAt: string
+  reviewStatus: ReviewStatus | null
+  reviewNote: string | null
+  submittedAt: string | null
+  ownerName: string | null
+  ownerPhone: string | null
+  ownerEmail: string | null
+  ownerContactPublic: boolean
+  /** A staff edit waiting for approval (console only), in the same shape the wizard saves. */
+  pendingChanges: Record<string, unknown> | null
 }
 
 export interface Meta {
@@ -250,4 +262,30 @@ export interface Dashboard {
   recentEnquiries: AdminEnquiry[]
   recentActivity: AuditEntry[]
   emailConfigured: boolean
+  pendingApprovals: number
+}
+
+export interface ReviewItem {
+  property: PropertyCard
+  submittedBy: string
+  submittedAt: string | null
+  liveEdit: boolean
+}
+
+export interface Staff {
+  id: number
+  fullName: string
+  email: string
+  mobile: string
+  designation: string | null
+  employeeCode: string | null
+  panNumber: string | null
+  aadhaarLast4: string | null
+  address: string | null
+  joinedOn: string | null
+  active: boolean
+  lastLoginAt: string | null
+  createdAt: string
+  listings: number
+  pending: number
 }

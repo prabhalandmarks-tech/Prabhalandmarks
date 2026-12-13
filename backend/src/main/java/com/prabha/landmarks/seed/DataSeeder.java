@@ -50,9 +50,9 @@ public class DataSeeder implements ApplicationRunner {
         seedAdmin();
         settings.putIfAbsent(SettingsService.NOTIFICATION_EMAIL, props.admin().email());
         settings.putIfAbsent(SettingsService.CONTACT_EMAIL, props.admin().email());
-        settings.putIfAbsent(SettingsService.CONTACT_PHONE, "+91 98765 43210");
-        settings.putIfAbsent(SettingsService.WHATSAPP_NUMBER, "919876543210");
-        settings.putIfAbsent(SettingsService.OFFICE_ADDRESS, "Financial District, Hyderabad, Telangana 500032");
+        settings.putIfAbsent(SettingsService.CONTACT_PHONE, "+91 96666 99318");
+        settings.putIfAbsent(SettingsService.WHATSAPP_NUMBER, "919666699318");
+        settings.putIfAbsent(SettingsService.OFFICE_ADDRESS, "Dwaraka Nagar, Gajularamaram, Hyderabad, Telangana 500055");
         settings.putIfAbsent(SettingsService.OFFICE_HOURS, "Mon - Sat, 9:30 AM - 7:00 PM");
         settings.putIfAbsent(SettingsService.CUSTOMER_CONFIRMATION, "true");
         // SMS OTP needs an MSG91 account; until then customers sign in with mobile + email.

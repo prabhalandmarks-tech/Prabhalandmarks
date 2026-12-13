@@ -54,6 +54,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/public/**", "/api/auth/**", "/uploads/**", "/share/**", "/sitemap.xml", "/robots.txt",
                                 "/actuator/health", "/error").permitAll()
+                        // only the Super Admin onboards staff
+                        .requestMatchers("/api/admin/staff/**").hasRole("SUPER_ADMIN")
+                        // staff may work on their own listings; ownership is checked in the service
+                        .requestMatchers(HttpMethod.GET, "/api/admin/properties", "/api/admin/properties/*",
+                                "/api/admin/property-types").hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/admin/properties", "/api/admin/uploads")
+                                .hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/properties/*", "/api/admin/account/password")
+                                .hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/admin/properties/*").hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/api/me/**").authenticated()
                         .anyRequest().denyAll())
