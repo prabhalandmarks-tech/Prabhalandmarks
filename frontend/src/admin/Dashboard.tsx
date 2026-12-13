@@ -62,8 +62,9 @@ export default function Dashboard() {
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <p>
-            <b>Email notifications are off.</b> Enquiries are saved and listed here, but no email is sent until SMTP is configured on the
-            server (SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD). See the README.
+            <b>Email notifications are off.</b> Enquiries and registrations are saved and listed here, but no email is sent yet.
+            To turn emails on, add a Brevo API key as <code>BREVO_API_KEY</code> in the server settings (Render: prabha-api →
+            Environment), or SMTP settings on your own server (SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD).
           </p>
         </div>
       )}
