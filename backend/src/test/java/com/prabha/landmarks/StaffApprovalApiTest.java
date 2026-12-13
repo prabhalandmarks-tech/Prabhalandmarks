@@ -124,4 +124,15 @@ class StaffApprovalApiTest extends IntegrationTest {
                 .andExpect(jsonPath("$.ownerPhone").value("+91 90000 11111"))
                 .andExpect(jsonPath("$.address").value(nullValue()));
     }
+
+    @Test
+    void analyticsAreAdminOnly() throws Exception {
+        get("/api/admin/analytics", adminToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days.length()").value(30))
+                .andExpect(jsonPath("$.enquiryPipeline.length()").value(4))
+                .andExpect(jsonPath("$.listingsByDivision.length()").value(2));
+        get("/api/admin/analytics", newStaffToken("d")).andExpect(status().isForbidden());
+        get("/api/admin/analytics", null).andExpect(status().isUnauthorized());
+    }
 }

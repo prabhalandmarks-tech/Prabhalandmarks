@@ -289,3 +289,21 @@ export interface Staff {
   listings: number
   pending: number
 }
+
+export interface Analytics {
+  generatedAt: string
+  days: { date: string; sales: number; rentals: number; general: number; signups: number }[]
+  enquiries30: number
+  enquiriesPrev30: number
+  signups30: number
+  signupsPrev30: number
+  totalViews: number
+  publishedListings: number
+  pendingApprovals: number
+  enquiryPipeline: { key: string; label: string; value: number }[]
+  listingsByDivision: { division: Division; published: number; drafts: number; unpublished: number }[]
+  propertyTypes: { key: string; label: string; value: number }[]
+  hotLocalities: { key: string; label: string; value: number }[]
+  topViewed: { id: number; code: string; title: string; division: Division; locality: string | null; coverImage: string | null; views: number; enquiries: number }[]
+  staff: { id: number; name: string; active: boolean; listings: number; published: number; pending: number; rejected: number }[]
+}
