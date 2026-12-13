@@ -10,6 +10,7 @@ import { Logo } from './Logo'
 import { Drawer } from './ui'
 import { useAuth } from '../lib/auth'
 import { useMeta } from '../lib/queries'
+import { SocialLinks } from './Footer'
 import { cn } from '../lib/format'
 
 const NAV = [
@@ -233,6 +234,12 @@ export function Header() {
               <span className="font-semibold">{phone}</span>
             </span>
           </a>
+        )}
+        {meta?.contact && (
+          <div className="m-3 mt-2 border-t border-line pt-4">
+            <p className="px-1 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">Follow us</p>
+            <SocialLinks c={meta.contact} tone="light" className="mt-3" />
+          </div>
         )}
       </Drawer>
     </header>

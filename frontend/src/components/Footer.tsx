@@ -17,7 +17,18 @@ export function Footer() {
   return (
     <footer className="relative mt-24 overflow-hidden bg-ink-950 text-white/75">
       <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-gold-500/10 blur-3xl" />
-      <div className="container-x relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      {SOCIAL.some((x) => c[x.k]) && (
+        <div className="relative border-b border-white/10">
+          <div className="container-x flex flex-col items-center gap-4 py-7 text-center md:flex-row md:justify-between md:text-left">
+            <div>
+              <p className="font-display text-xl text-white sm:text-2xl">Follow Prabha Landmarks</p>
+              <p className="mt-1 text-sm text-white/55">New launches, site visits and property tours, first on our channels.</p>
+            </div>
+            <SocialLinks c={c} className="justify-center" />
+          </div>
+        </div>
+      )}
+      <div className="container-x relative grid gap-12 py-14 sm:py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <Logo variant="light" className="h-11" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
@@ -32,7 +43,6 @@ export function Footer() {
             ))}
           </div>
           {c.rera_number && <p className="mt-4 text-xs text-white/50">RERA Reg. No. {c.rera_number}</p>}
-          <SocialLinks c={c} />
         </div>
 
         <div>
@@ -83,7 +93,7 @@ export function Footer() {
       </div>
 
       {locs.length > 0 && (
-        <div className="container-x relative grid gap-6 border-t border-white/10 py-8 md:grid-cols-3">
+        <div className="container-x relative hidden gap-6 border-t border-white/10 py-8 md:grid md:grid-cols-3">
           <SearchGroup title="Buy in Hyderabad" links={[
             ...locs.slice(0, 5).map((l) => ({ to: `/sales?location=${encodeURIComponent(l.locality)}`, l: `Properties in ${l.locality}` })),
             { to: '/sales?category=RESIDENTIAL&types=OPEN_PLOT&maxPrice=5000000', l: 'Plots under ₹50 L' },
@@ -145,13 +155,14 @@ const SOCIAL = [
   { k: 'youtube_url', label: 'YouTube', d: 'M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3-5.2 3Z' },
 ]
 
-function SocialLinks({ c }: { c: Record<string, string> }) {
+const BRAND: Record<string, string> = { facebook_url: '#1877F2', instagram_url: '#E4405F', youtube_url: '#FF0000' }
+
+/** Official social accounts as labelled, brand-coloured buttons (dark footer or light drawer). */
+export function SocialLinks({ c, tone = 'dark', className = '' }: { c: Record<string, string>; tone?: 'dark' | 'light'; className?: string }) {
   const items = SOCIAL.filter((s) => c[s.k])
   if (!items.length) return null
   return (
-    <div className="mt-7">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/45">Follow us</p>
-      <div className="mt-3 flex gap-3">
+    <div className={`flex flex-wrap gap-2.5 ${className}`}>
       {items.map((s) => (
         <a
           key={s.k}
@@ -159,15 +170,20 @@ function SocialLinks({ c }: { c: Record<string, string> }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Prabha Landmarks on ${s.label}`}
-          title={s.label}
-          className="grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-gold-400 hover:bg-gold-500 hover:text-ink-950"
+          className={
+            tone === 'dark'
+              ? 'group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] py-2 pl-2 pr-4 text-sm font-semibold text-white transition duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/10'
+              : 'group inline-flex items-center gap-2.5 rounded-full border border-line bg-white py-2 pl-2 pr-4 text-sm font-semibold text-ink-900 transition hover:border-ink-900/30'
+          }
         >
-          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
-            <path d={s.d} />
-          </svg>
+          <span className="grid h-8 w-8 place-items-center rounded-full text-white shadow-sm transition group-hover:scale-110" style={{ background: BRAND[s.k] }}>
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+              <path d={s.d} />
+            </svg>
+          </span>
+          {s.label}
         </a>
       ))}
-      </div>
     </div>
   )
 }
@@ -175,7 +191,7 @@ function SocialLinks({ c }: { c: Record<string, string> }) {
 /** A quiet developer credit under the footer. */
 export function DeveloperCredit({ compact = false }: { compact?: boolean }) {
   return (
-    <div className={compact ? 'text-[10.5px] leading-relaxed text-muted' : 'border-t border-white/5 bg-black/20'}>
+    <div className={compact ? 'text-[10.5px] leading-relaxed text-muted' : 'border-t border-white/5 bg-black/20 pb-20 sm:pb-0'}>
       <div className={compact ? '' : 'container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-3 text-[11px] text-white/35'}>
         <span>
           Designed &amp; developed by{' '}

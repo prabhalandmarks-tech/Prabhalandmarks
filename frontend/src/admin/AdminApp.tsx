@@ -267,22 +267,22 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         <button onClick={onMenu} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-sand lg:hidden" aria-label="Open menu">
           <Menu className="h-5 w-5" />
         </button>
-        <p className="hidden text-sm text-muted sm:block">
+        <p className="hidden truncate text-sm text-muted lg:block">
           {isStaff ? 'Staff Console' : admin?.role === 'SUPER_ADMIN' ? 'Super Admin Console' : 'Admin Console'} · <span className="font-semibold text-ink-900">Prabha Landmarks</span>
         </p>
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
-        <a href="/" target="_blank" rel="noopener" className="btn-ghost btn-sm hidden sm:inline-flex">
+        <a href="/" target="_blank" rel="noopener" className="btn-ghost btn-sm hidden whitespace-nowrap md:inline-flex">
           <ExternalLink className="h-4 w-4" /> View website
         </a>
         <Link to="/admin/properties/new" className="btn-gold btn-sm">
-          <ListPlus className="h-4 w-4" /> <span className="hidden sm:inline">List Property</span>
+          <ListPlus className="h-4 w-4" /> <span className="hidden whitespace-nowrap sm:inline">List Property</span>
         </Link>
         <div className="flex items-center gap-2.5 border-l border-line pl-3">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-ink-900 text-sm font-bold text-gold-400">
             {admin?.fullName.charAt(0)}
           </span>
-          <div className="hidden leading-tight md:block">
+          <div className="hidden leading-tight xl:block">
             <p className="text-sm font-semibold">{admin?.fullName}</p>
             <p className="text-[11px] text-muted">{admin?.email}</p>
           </div>

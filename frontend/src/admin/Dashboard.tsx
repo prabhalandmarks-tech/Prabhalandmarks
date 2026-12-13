@@ -131,14 +131,14 @@ export default function Dashboard() {
       )}
 
       {/* KPI tiles */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {kpis.map((k) => {
           const delta = k.prev == null ? null : k.prev === 0 ? (k.v > 0 ? 100 : 0) : Math.round(((k.v - k.prev) / k.prev) * 100)
           return (
-            <Link key={k.l} to={k.to} className="group relative overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+            <Link key={k.l} to={k.to} className="group relative overflow-hidden rounded-2xl border border-line bg-white p-3.5 shadow-card transition sm:p-5 hover:-translate-y-0.5 hover:shadow-lift">
               <div className="flex items-center justify-between">
-                <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: `${k.color}14`, color: k.color }}>
-                  <k.icon className="h-5 w-5" />
+                <span className="grid h-8 w-8 place-items-center rounded-xl sm:h-10 sm:w-10" style={{ background: `${k.color}14`, color: k.color }}>
+                  <k.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
                 {delta != null && (
                   <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold ${delta >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
@@ -147,9 +147,9 @@ export default function Dashboard() {
                   </span>
                 )}
               </div>
-              <p className="mt-4 font-display text-[36px] font-semibold leading-none tabular-nums">{k.v.toLocaleString('en-IN')}</p>
-              <p className="mt-1.5 text-[13px] font-semibold text-ink-800">{k.l}</p>
-              <p className="mt-0.5 text-xs text-muted">{k.note}{delta != null && ' · vs previous 30 days'}</p>
+              <p className="mt-3 font-display text-[28px] font-semibold sm:mt-4 sm:text-[36px] leading-none tabular-nums">{k.v.toLocaleString('en-IN')}</p>
+              <p className="mt-1.5 text-[12px] font-semibold leading-snug text-ink-800 sm:text-[13px]">{k.l}</p>
+              <p className="mt-0.5 hidden text-xs text-muted sm:block">{k.note}{delta != null && ' · vs previous 30 days'}</p>
               {k.spark && <div className="mt-3 -mx-1"><Sparkline values={k.spark} color={k.color} /></div>}
             </Link>
           )
@@ -157,7 +157,7 @@ export default function Dashboard() {
       </div>
 
       {/* compact counts */}
-      <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:grid-cols-3 lg:grid-cols-6">
         {small.map((t) => (
           <Link key={t.l} to={t.to} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3 transition hover:border-ink-200 hover:shadow-card">
             <t.icon className="h-4 w-4 shrink-0 text-gold-700" />

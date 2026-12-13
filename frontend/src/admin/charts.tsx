@@ -93,6 +93,7 @@ export function TrendChart({ dates, series, height = 240 }: { dates: string[]; s
     setHover(Math.min(dates.length - 1, Math.max(0, Math.round((px / iw) * (dates.length - 1)))))
   }
 
+  const labelEvery = Math.max(1, Math.ceil(dates.length / Math.max(2, Math.floor((w - pad.l - pad.r) / 56))))
   return (
     <div ref={ref} className="relative">
       <svg width={w} height={height} role="img" aria-label={`Trend: ${series.map((s) => s.label).join(', ')}`} className="block">
@@ -111,7 +112,7 @@ export function TrendChart({ dates, series, height = 240 }: { dates: string[]; s
           </g>
         ))}
         {dates.map((d, i) =>
-          (i % Math.ceil(dates.length / 6) === 0 && dates.length - 1 - i >= Math.ceil(dates.length / 6) / 2) || i === dates.length - 1 ? (
+          (i % labelEvery === 0 && dates.length - 1 - i >= labelEvery) || i === dates.length - 1 ? (
             <text key={d} x={x(i)} y={height - 8} textAnchor={i === dates.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'} fontSize="10.5" fill={C.axis}>{shortDate(d)}</text>
           ) : null,
         )}
