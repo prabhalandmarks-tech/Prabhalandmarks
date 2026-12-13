@@ -172,9 +172,9 @@ export default function Properties() {
                             {p.code} · {p.propertyTypeLabel} · {p.locality ?? '—'}
                             {p.area != null && ` · ${formatArea(p.area, p.areaUnit)}`}
                           </p>
-                          <p className={cn('text-[11px]', p.imageCount < 6 ? 'font-semibold text-amber-700' : 'text-muted')}>
+                          <p className={cn('text-[11px]', p.imageCount < 1 ? 'font-semibold text-amber-700' : 'text-muted')}>
                             {p.imageCount} photo{p.imageCount === 1 ? '' : 's'}
-                            {p.imageCount < 6 && ' · needs 6 to publish'} · {p.viewCount} views
+                            {p.imageCount < 1 && ' · add a photo to publish'} · {p.viewCount} views
                           </p>
                         </div>
                       </div>

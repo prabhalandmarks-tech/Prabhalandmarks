@@ -16,14 +16,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ListingAndEnquiryApiTest extends IntegrationTest {
 
     @Test
-    void publishingNeedsSixToTenPhotosButDraftsDoNot() throws Exception {
+    void publishingNeedsAtLeastOnePhotoButDraftsDoNot() throws Exception {
         String admin = adminToken();
-        post("/api/admin/properties", apartment("PUBLISHED", 5), admin)
+        post("/api/admin/properties", apartment("PUBLISHED", 0), admin)
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("NOT_READY_TO_PUBLISH"));
         post("/api/admin/properties", apartment("DRAFT", 11), admin)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("TOO_MANY_IMAGES"));
+        post("/api/admin/properties", apartment("PUBLISHED", 1), admin)
+                .andExpect(status().is2xxSuccessful());
         post("/api/admin/properties", apartment("PUBLISHED", 10), admin)
                 .andExpect(status().is2xxSuccessful());
 

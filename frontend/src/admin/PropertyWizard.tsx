@@ -184,7 +184,7 @@ export default function PropertyWizard() {
 
   /* ------------------------------------------------------- publish checks */
   const checks = [
-    { ok: images.length >= MIN_PHOTOS && images.length <= MAX_PHOTOS, l: `${MIN_PHOTOS}–${MAX_PHOTOS} photos (${images.length} added)` },
+    { ok: images.length >= MIN_PHOTOS && images.length <= MAX_PHOTOS, l: `At least one photo, up to ${MAX_PHOTOS} (${images.length} added)` },
     { ok: Number(f.price) > 0, l: isRental ? 'Monthly rent' : 'Sale price' },
     { ok: Number(f.area) > 0, l: 'Area' },
     { ok: String(f.description).trim().length >= 30, l: 'Description of 30+ characters' },
@@ -519,7 +519,7 @@ export default function PropertyWizard() {
 
         {/* STEP 5: photos */}
         {step === 4 && (
-          <StepIntro title="Property photos" sub={`Upload ${MIN_PHOTOS} to ${MAX_PHOTOS} high-quality photos to publish. Drag to reorder and pick a cover photo.`}>
+          <StepIntro title="Property photos" sub={`Upload at least one photo (up to ${MAX_PHOTOS}). More good photos get more enquiries. Drag to reorder and pick a cover photo.`}>
             <PhotoManager images={images} setImages={setImages} />
           </StepIntro>
         )}
@@ -841,7 +841,7 @@ function TagInput({ value, onChange, max, placeholder }: { value: string[]; onCh
 /* ---------------------------------------------------------------- photos */
 
 /** Same rule as the server: every published listing has 6-10 HD photos. */
-const MIN_PHOTOS = 6
+const MIN_PHOTOS = 1
 const MAX_PHOTOS = 10
 
 async function compress(file: File): Promise<Blob> {
@@ -963,7 +963,7 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
             <button type="button" className="btn-primary btn-sm mt-3" onClick={() => input.current?.click()}>
               <ImagePlus className="h-4 w-4" /> Choose photos
             </button>
-            <p className="mt-3 text-xs text-muted">JPG, PNG or WebP · {MIN_PHOTOS}–{MAX_PHOTOS} photos per listing · saved in HD (up to 2000 px), optimised automatically</p>
+            <p className="mt-3 text-xs text-muted">JPG, PNG or WebP · 1–{MAX_PHOTOS} photos per listing · saved in HD (up to 2000 px), optimised automatically</p>
           </>
         )}
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => e.target.files && handle(e.target.files)} />
@@ -991,7 +991,7 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
           {images.length} photo{images.length === 1 ? '' : 's'}
           <span className="ml-1 text-xs font-normal text-muted">of {MAX_PHOTOS}</span>
           <span className={cn('ml-2 text-xs', images.length >= MIN_PHOTOS ? 'text-emerald-700' : 'text-amber-700')}>
-            {images.length >= MIN_PHOTOS ? '✓ ready to publish' : `${MIN_PHOTOS - images.length} more needed to publish`}
+            {images.length >= MIN_PHOTOS ? '✓ ready to publish' : 'add a photo to publish'}
           </span>
         </p>
       </div>

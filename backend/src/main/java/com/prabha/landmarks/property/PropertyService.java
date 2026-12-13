@@ -26,8 +26,8 @@ import java.util.Objects;
 @Service
 public class PropertyService {
 
-    /** Every published listing needs 6-10 HD photos. */
-    public static final int MIN_IMAGES_TO_PUBLISH = 6;
+    /** A published listing needs at least one photo (up to 10). */
+    public static final int MIN_IMAGES_TO_PUBLISH = 1;
     public static final int MAX_IMAGES = 10;
 
     private final PropertyRepository repo;
@@ -319,7 +319,7 @@ public class PropertyService {
         List<String> problems = new ArrayList<>();
         TypeDto type = taxonomy.require(p.getDivision(), p.getCategory(), p.getPropertyType());
         if (!type.active()) problems.add("property type is inactive");
-        if (p.getImages().size() < MIN_IMAGES_TO_PUBLISH) problems.add("at least " + MIN_IMAGES_TO_PUBLISH + " photos");
+        if (p.getImages().size() < MIN_IMAGES_TO_PUBLISH) problems.add("at least one photo");
         if (p.getPrice() == null || p.getPrice().signum() <= 0)
             problems.add(p.getDivision() == Division.RENTALS ? "monthly rent" : "sale price");
         if (blank(p.getLocality())) problems.add("locality");
