@@ -16,6 +16,8 @@ export function PropertyCard({ p, className }: { p: Card; className?: string }) 
   const isSaved = !!saved?.includes(p.id)
   const isRental = p.division === 'RENTALS'
   const unavailable = p.availability === 'SOLD' || p.availability === 'RENTED'
+  // "New" for two weeks after the listing first went on the website
+  const isNew = !!p.publishedAt && Date.now() - new Date(p.publishedAt).getTime() < 14 * 864e5
   const prefetch = usePrefetchProperty()
   const warm = () => prefetch(p.code)
 
@@ -40,6 +42,7 @@ export function PropertyCard({ p, className }: { p: Card; className?: string }) 
           <span className={cn('badge', isRental ? 'bg-gold-500 text-ink-950' : 'bg-ink-900 text-white')}>
             {isRental ? 'For Rent' : 'For Sale'}
           </span>
+          {isNew && !unavailable && <span className="badge animate-pulse bg-emerald-600 text-white [animation-iteration-count:3]">New</span>}
           {p.featured && <span className="badge bg-white/95 text-gold-700">Featured</span>}
           {unavailable && <span className="badge bg-red-600 text-white">{AVAILABILITY[p.availability]}</span>}
         </div>

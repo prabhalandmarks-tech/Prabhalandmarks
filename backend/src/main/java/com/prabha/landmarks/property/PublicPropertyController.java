@@ -65,7 +65,8 @@ public class PublicPropertyController {
                                                            @RequestParam(defaultValue = "12") int size) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(30, TimeUnit.SECONDS).cachePublic())
-                .body(service.search(search, page, size, true));
+                // identical searches within a minute (or until a listing changes) are answered from memory
+                .body(cache.get("search:" + search + ":" + page + ":" + size, () -> service.search(search, page, size, true)));
     }
 
     @GetMapping("/properties/{code}")

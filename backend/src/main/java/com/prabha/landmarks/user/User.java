@@ -40,6 +40,8 @@ public class User {
     private Instant consentAt;
     /** Agreed to receive property updates on WhatsApp. */
     private boolean whatsappOptIn;
+    /** Clicked "unsubscribe" in a marketing email: no more offers and updates by email. */
+    private boolean marketingOptOut;
 
     // staff (employee) details, filled in by the Super Admin when onboarding
     private String designation;

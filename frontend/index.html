@@ -3,7 +3,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="author" content="Lankalapalli Veera Venkata Nagendra" />
     <meta name="theme-color" content="#0E1C3F" />
@@ -20,6 +24,53 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Tells Google the site name and logo to show in search results -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "%VITE_SITE_URL%/#website",
+            "url": "%VITE_SITE_URL%/",
+            "name": "Prabha Landmarks",
+            "alternateName": ["Prabha Landmarks Hyderabad", "prabhalandmarks.com"],
+            "publisher": { "@id": "%VITE_SITE_URL%/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": { "@type": "EntryPoint", "urlTemplate": "%VITE_SITE_URL%/sales?q={search_term_string}" },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "RealEstateAgent",
+            "@id": "%VITE_SITE_URL%/#organization",
+            "name": "Prabha Landmarks",
+            "url": "%VITE_SITE_URL%/",
+            "logo": { "@type": "ImageObject", "url": "%VITE_SITE_URL%/images/logo.png", "width": 800, "height": 800 },
+            "image": "%VITE_SITE_URL%/images/og-cover.jpg",
+            "description": "Buy, sell and rent verified homes, villas, open plots, offices and shops across Hyderabad.",
+            "telephone": "+91-96666-99318",
+            "email": "prabhalandmarks@gmail.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Dwaraka Nagar, Gajularamaram",
+              "addressLocality": "Hyderabad",
+              "addressRegion": "Telangana",
+              "postalCode": "500055",
+              "addressCountry": "IN"
+            },
+            "areaServed": { "@type": "City", "name": "Hyderabad" },
+            "openingHours": "Mo-Sa 09:30-19:00",
+            "sameAs": [
+              "https://www.facebook.com/share/1AMLndUccv/",
+              "https://www.instagram.com/prabhalandmarks",
+              "https://www.youtube.com/@prabhalandmarks"
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://images.unsplash.com" />

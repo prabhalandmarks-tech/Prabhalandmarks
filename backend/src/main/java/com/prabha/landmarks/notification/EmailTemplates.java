@@ -117,6 +117,35 @@ public final class EmailTemplates {
                 layout(preheader, heading, body.toString()));
     }
 
+    /* ================================================================ marketing campaign */
+
+    /** An offer or update from the admin, with a one-click unsubscribe link. */
+    public Email marketing(User u, com.prabha.landmarks.marketing.MarketingPost post, String unsubscribeUrl) {
+        String first = firstName(u.getFullName());
+        StringBuilder body = new StringBuilder();
+        String img = absoluteImage(post.getImageUrl());
+        if (img != null) {
+            body.append("<img src=\"").append(esc(img)).append("\" width=\"534\" alt=\"").append(esc(post.getTitle()))
+                    .append("\" style=\"display:block;width:100%;max-width:534px;height:auto;border:0;border-radius:12px;margin:0 0 20px\">");
+        }
+        if (!blank(post.getTag())) body.append(badge(post.getTag())).append(spacer(10));
+        body.append(p("Hi " + esc(first) + ","));
+        for (String para : post.getBody().strip().split("\\R\\s*\\R")) {
+            body.append(p(esc(para.strip()).replaceAll("\\R", "<br>")));
+        }
+        String ctaUrl = blank(post.getCtaUrl()) ? b.site() : (post.getCtaUrl().startsWith("/") ? b.site() + post.getCtaUrl() : post.getCtaUrl());
+        body.append(spacer(6)).append(button(ctaUrl, blank(post.getCtaLabel()) ? "View on our website" : post.getCtaLabel()))
+                .append(contactStrip("Interested? Talk to our advisors."))
+                .append(signature())
+                .append(spacer(18))
+                .append("<div style=\"font-size:12px;color:" + MUTED + ";line-height:1.5\">Don't want offers and updates by email? "
+                        + "<a href=\"" + esc(unsubscribeUrl) + "\" style=\"color:" + MUTED + ";text-decoration:underline\">Unsubscribe</a>. "
+                        + "You'll still get replies to your own enquiries.</div>");
+        String preheader = EmailTemplates.plainText(esc(post.getBody())).strip();
+        if (preheader.length() > 110) preheader = preheader.substring(0, 107) + "...";
+        return new Email(post.getTitle(), layout(preheader, esc(post.getTitle()), body.toString()));
+    }
+
     /* ================================================================ office: new customer */
 
     public Email newCustomer(User u) {

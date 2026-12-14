@@ -341,3 +341,20 @@ export interface PublicReviews {
   average: number
   items: Review[]
 }
+
+/** An offer or update from the admin (home page "Offers & updates", optionally emailed to customers). */
+export interface Post {
+  id: number
+  title: string
+  body: string
+  imageUrl: string | null
+  ctaLabel: string | null
+  ctaUrl: string | null
+  tag: string | null
+  published: boolean
+  emailedAt: string | null
+  emailSent: number
+  emailFailed: number
+  sending: boolean
+  createdAt: string
+}

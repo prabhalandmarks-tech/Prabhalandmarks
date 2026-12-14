@@ -18,7 +18,9 @@ import {
   ImagePlus,
   KeyRound,
   Loader2,
+  Sparkles,
   Star,
+  Wand2,
   Store,
   Trash2,
   UploadCloud,
@@ -28,6 +30,8 @@ import {
   X,
 } from 'lucide-react'
 import { api, ApiError, errorMessage, uploadFiles } from '../lib/api'
+import { PhotoEditor } from '../components/PhotoEditor'
+import { autoEnhance, loadBitmap, NO_EDIT, render as renderPhoto, toJpeg } from '../lib/photoEdit'
 import type { Category, CustomField, Division, PropertyDetail, PropertyType } from '../lib/types'
 import { useMeta } from '../lib/queries'
 import { AREA_UNIT, CONSTRUCTION, FURNISHING, AVAILABILITY, cn, formatArea, img, priceLabel } from '../lib/format'
@@ -844,8 +848,17 @@ function TagInput({ value, onChange, max, placeholder }: { value: string[]; onCh
 const MIN_PHOTOS = 1
 const MAX_PHOTOS = 10
 
-async function compress(file: File): Promise<Blob> {
+async function compress(file: File, enhance = false): Promise<Blob> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error(`${file.name}: only JPG, PNG or WebP images are allowed`)
+  if (enhance) {
+    try {
+      // gentle automatic fix: light levels, a little colour and sharpening, HD size
+      const bmp = await loadBitmap(file)
+      return await toJpeg(renderPhoto(bmp, { ...NO_EDIT, adjust: autoEnhance(bmp, NO_EDIT) }, 2000), 0.88)
+    } catch {
+      /* fall back to the plain optimisation below */
+    }
+  }
   try {
     const bmp = await createImageBitmap(file)
     const maxSide = 2000
@@ -875,6 +888,8 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
   const [drag, setDrag] = useState<number | null>(null)
   const [over, setOver] = useState(false)
   const [url, setUrl] = useState('')
+  const [enhance, setEnhance] = useState(true)
+  const [editing, setEditing] = useState<number | null>(null)
 
   async function handle(files: FileList | File[]) {
     const room = MAX_PHOTOS - images.length
@@ -889,7 +904,7 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
       const form = new FormData()
       for (const file of list) {
         if (file.size > 25 * 1024 * 1024) throw new Error(`${file.name} is larger than 25 MB`)
-        const blob = await compress(file)
+        const blob = await compress(file, enhance)
         form.append('files', blob, file.name.replace(/\.\w+$/, '') + (blob.type === 'image/jpeg' ? '.jpg' : '.' + file.name.split('.').pop()))
       }
       setStage('Uploading…')
@@ -964,6 +979,10 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
               <ImagePlus className="h-4 w-4" /> Choose photos
             </button>
             <p className="mt-3 text-xs text-muted">JPG, PNG or WebP · 1–{MAX_PHOTOS} photos per listing · saved in HD (up to 2000 px), optimised automatically</p>
+            <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-card">
+              <input type="checkbox" className="h-4 w-4 accent-ink-900" checked={enhance} onChange={(e) => setEnhance(e.target.checked)} />
+              <Sparkles className="h-3.5 w-3.5 text-gold-600" /> Auto-enhance new photos
+            </label>
           </>
         )}
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => e.target.files && handle(e.target.files)} />
@@ -1030,6 +1049,9 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
                   </button>
                 </div>
                 <div className="flex">
+                  <button type="button" onClick={() => setEditing(i)} className="rounded p-1.5 text-muted hover:bg-sand hover:text-ink-900" title="Edit photo" aria-label="Edit photo">
+                    <Wand2 className="h-4 w-4" />
+                  </button>
                   {!im.cover && (
                     <button type="button" onClick={() => setCover(i)} className="rounded p-1.5 text-muted hover:bg-gold-100 hover:text-gold-700" title="Set as cover" aria-label="Set as cover">
                       <Star className="h-4 w-4" />
@@ -1043,6 +1065,26 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
             </li>
           ))}
         </ul>
+      )}
+      {editing !== null && images[editing] && (
+        <PhotoEditor
+          src={images[editing].url}
+          title={`Edit photo ${editing + 1}`}
+          onClose={() => setEditing(null)}
+          onSave={async (jpeg) => {
+            try {
+              const form = new FormData()
+              form.append('files', jpeg, 'edited.jpg')
+              const [res] = await uploadFiles<{ url: string }[]>('/api/admin/uploads', form)
+              const at = editing
+              setImages((cur) => cur.map((im, k) => (k === at ? { ...im, url: res.url } : im)))
+              setEditing(null)
+              toast.success('Photo updated', 'Save the listing to keep the change.')
+            } catch (e) {
+              toast.error('Could not save the photo', errorMessage(e))
+            }
+          }}
+        />
       )}
     </div>
   )

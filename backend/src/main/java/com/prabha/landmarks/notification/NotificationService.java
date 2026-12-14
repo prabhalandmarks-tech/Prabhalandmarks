@@ -135,6 +135,33 @@ public class NotificationService {
         return e.getNotificationStatus();
     }
 
+    /** Result of one email campaign. */
+    public record CampaignResult(int sent, int failed) {}
+
+    /**
+     * Emails a marketing post to every customer who has not unsubscribed, one by one, in the background.
+     * Called by MarketingService; returns when all emails have been attempted.
+     */
+    public CampaignResult sendCampaign(com.prabha.landmarks.marketing.MarketingPost post,
+                                       java.util.List<com.prabha.landmarks.user.User> audience,
+                                       java.util.function.LongFunction<String> unsubscribeUrl) {
+        EmailTemplates t = templates();
+        int sent = 0, failed = 0;
+        for (var u : audience) {
+            EmailTemplates.Email mail = t.marketing(u, post, unsubscribeUrl.apply(u.getId()));
+            try {
+                send(u.getEmail(), mail, null);
+                sent++;
+            } catch (Exception ex) {
+                failed++;
+                log.warn("Campaign '{}' to {} failed: {}", post.getTitle(), u.getEmail(), ex.getMessage());
+                logRow(null, u.getEmail(), mail.subject(), "FAILED", ex.getMessage());
+            }
+        }
+        log.info("Campaign '{}': {} sent, {} failed", post.getTitle(), sent, failed);
+        return new CampaignResult(sent, failed);
+    }
+
     /** Business details from Admin -> Settings, read fresh so edits show up in the next email. */
     EmailTemplates templates() {
         return new EmailTemplates(new EmailTemplates.Brand(

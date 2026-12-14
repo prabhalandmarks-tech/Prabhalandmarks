@@ -29,6 +29,7 @@ import { Reveal } from '../components/Reveal'
 import { PropertyCard, PropertyCardSkeleton } from '../components/PropertyCard'
 import { SmartImage } from '../components/ui'
 import { RecentDeals } from '../components/RecentDeals'
+import { OffersUpdates } from '../components/OffersUpdates'
 import { useMeta, useProperties, useReviews } from '../lib/queries'
 import { img } from '../lib/format'
 import type { Division } from '../lib/types'
@@ -181,9 +182,9 @@ function Section({
 }
 
 function FeaturedRail({ division }: { division: Division }) {
-  const { data, isLoading } = useProperties({ division, featured: true, sort: 'featured', size: 10 })
-  const fallback = useProperties({ division, sort: 'latest', size: 10 }, !isLoading && (data?.content.length ?? 0) < 4)
-  const items = (data?.content.length ?? 0) >= 4 ? data!.content : fallback.data?.content ?? data?.content ?? []
+  // newest uploads first, so a listing the team just published is the first thing visitors see
+  const { data, isLoading } = useProperties({ division, sort: 'latest', size: 10 })
+  const items = data?.content ?? []
   const rail = useRef<HTMLDivElement>(null)
   const scroll = (dir: 1 | -1) => rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.85, behavior: 'smooth' })
 
@@ -252,8 +253,8 @@ function QuickSearches({ locations, division }: { locations: { locality: string 
 }
 
 const FEATURED: { division: Division; title: string; to: string; cta: string }[] = [
-  { division: 'SALES', title: 'Featured properties for sale', to: '/sales', cta: 'View all for sale' },
-  { division: 'RENTALS', title: 'Handpicked homes & offices for rent', to: '/rentals', cta: 'View all rentals' },
+  { division: 'SALES', title: 'Latest properties for sale', to: '/sales', cta: 'View all for sale' },
+  { division: 'RENTALS', title: 'Latest homes & offices for rent', to: '/rentals', cta: 'View all rentals' },
 ]
 
 export default function Home() {
@@ -332,6 +333,9 @@ export default function Home() {
           <FeaturedRail division={f.division} />
         </Section>
       ))}
+
+      {/* ------------------------------------------------- OFFERS & UPDATES */}
+      <OffersUpdates />
 
       {/* ------------------------------------------------------- DIVISIONS */}
       <Reveal as="section" className="container-x pb-14 sm:pb-20">

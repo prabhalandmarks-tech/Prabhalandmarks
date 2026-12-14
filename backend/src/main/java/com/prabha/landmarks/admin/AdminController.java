@@ -161,6 +161,18 @@ public class AdminController {
         return UserDto.of(u);
     }
 
+    /** Super Admin only: permanently removes a customer, their enquiries and saved properties. */
+    @DeleteMapping("/users/{id}")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    @Transactional
+    public void deleteUser(@PathVariable Long id) {
+        User u = users.findById(id).orElseThrow(() -> ApiException.notFound("User"));
+        if (u.getRole() != Role.USER) throw ApiException.badRequest("NOT_ALLOWED", "Only customer accounts can be deleted here");
+        long removed = enquiryRepo.deleteByUserId(id);
+        users.delete(u);
+        audit.log("USER_DELETED", "USER", id, u.getFullName() + " (" + u.getMobile() + "), " + removed + " enquiries removed");
+    }
+
     // --------------------------------------------------------------- settings
 
     @GetMapping("/settings")

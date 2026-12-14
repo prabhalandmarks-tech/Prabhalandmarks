@@ -61,6 +61,7 @@ public class SecurityConfig {
                                 "/actuator/health", "/error").permitAll()
                         // only the Super Admin onboards staff
                         .requestMatchers("/api/admin/staff/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/admin/users/*").hasRole("SUPER_ADMIN")
                         // staff may work on their own listings; ownership is checked in the service
                         .requestMatchers(HttpMethod.GET, "/api/admin/properties", "/api/admin/properties/*",
                                 "/api/admin/property-types").hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")

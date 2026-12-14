@@ -21,6 +21,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByRole(Role role);
 
+    /** Customers who can receive marketing emails. */
+    @Query("""
+            select u from User u
+            where u.role = com.prabha.landmarks.user.Role.USER and u.active = true
+              and u.marketingOptOut = false and u.email is not null and u.email <> ''
+            order by u.id""")
+    java.util.List<User> marketingAudience();
+
     java.util.List<User> findByRole(Role role, org.springframework.data.domain.Sort sort);
 
     @Query("""

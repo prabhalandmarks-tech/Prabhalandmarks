@@ -5,7 +5,8 @@
  */
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Search, Users as UsersIcon } from 'lucide-react'
+import { Search, Trash2, Users as UsersIcon } from 'lucide-react'
+import { useAuth } from '../lib/auth'
 import { api, errorMessage } from '../lib/api'
 import type { Page, User } from '../lib/types'
 import { cn, formatDate, timeAgo } from '../lib/format'
@@ -25,6 +26,8 @@ export default function Users() {
   const [term, setTerm] = useState('')
   const [page, setPage] = useState(0)
   const [confirm, setConfirm] = useState<User | null>(null)
+  const [remove, setRemove] = useState<User | null>(null)
+  const isSuper = useAuth().admin?.role === 'SUPER_ADMIN'
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -48,6 +51,16 @@ export default function Users() {
       setConfirm(null)
     },
     onError: (e) => toast.error('Could not update', errorMessage(e)),
+  })
+
+  const del = useMutation({
+    mutationFn: (u: User) => api(`/api/admin/users/${u.id}`, { method: 'DELETE' }),
+    onSuccess: (_, u) => {
+      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('Customer deleted', `${u.fullName} and their enquiries were removed permanently.`)
+      setRemove(null)
+    },
+    onError: (e) => toast.error('Could not delete', errorMessage(e)),
   })
 
   return (
@@ -110,6 +123,11 @@ export default function Users() {
                       ) : (
                         <button className="btn-outline btn-sm" onClick={() => toggle.mutate(u)} disabled={toggle.isPending}>Unblock</button>
                       )}
+                      {isSuper && (
+                        <button className="btn-ghost btn-sm ml-1 text-red-700 hover:bg-red-50" title="Delete permanently" aria-label={`Delete ${u.fullName} permanently`} onClick={() => setRemove(u)}>
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -131,6 +149,16 @@ export default function Users() {
         busy={toggle.isPending}
         onConfirm={() => confirm && toggle.mutate(confirm)}
         onClose={() => setConfirm(null)}
+      />
+      <ConfirmDialog
+        open={!!remove}
+        title={`Delete ${remove?.fullName ?? ''} permanently?`}
+        body={<>Their account, enquiries and saved properties are erased from the database. <b>This cannot be undone.</b> To only stop them signing in, use Block instead.</>}
+        confirmLabel="Delete permanently"
+        danger
+        busy={del.isPending}
+        onConfirm={() => remove && del.mutate(remove)}
+        onClose={() => setRemove(null)}
       />
     </div>
   )

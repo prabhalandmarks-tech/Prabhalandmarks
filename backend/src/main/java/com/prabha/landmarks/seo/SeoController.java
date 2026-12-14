@@ -99,6 +99,7 @@ public class SeoController {
                 Disallow: /admin
                 Disallow: /account
                 Disallow: /share/
+                Disallow: /unsubscribe
 
                 Sitemap: %s/sitemap.xml
                 """.formatted(site);

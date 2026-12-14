@@ -6,7 +6,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import { useAuth } from './auth'
-import type { Division, Meta, Page, PropertyCard, PropertyDetail, PublicReviews, RecentDeals } from './types'
+import type { Division, Meta, Page, Post, PropertyCard, PropertyDetail, PublicReviews, RecentDeals } from './types'
 
 export function useMeta() {
   return useQuery({
@@ -21,6 +21,15 @@ export function useRecentDeals(division: Division) {
   return useQuery({
     queryKey: ['recent-deals', division],
     queryFn: () => api<RecentDeals>('/api/public/recent-deals', { query: { division } as never }),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/** Published offers and updates, newest first. */
+export function usePosts() {
+  return useQuery({
+    queryKey: ['posts'],
+    queryFn: () => api<Post[]>('/api/public/posts'),
     staleTime: 5 * 60_000,
   })
 }

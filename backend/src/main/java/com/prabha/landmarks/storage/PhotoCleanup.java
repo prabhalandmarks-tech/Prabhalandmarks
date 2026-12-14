@@ -43,10 +43,13 @@ public class PhotoCleanup {
     private final Path root;
 
     private final PhotoVault vault;
+    private final com.prabha.landmarks.marketing.MarketingPostRepository posts;
 
-    public PhotoCleanup(PropertyRepository properties, AppProperties props, PhotoVault vault) {
+    public PhotoCleanup(PropertyRepository properties, AppProperties props, PhotoVault vault,
+                        com.prabha.landmarks.marketing.MarketingPostRepository posts) {
         this.properties = properties;
         this.vault = vault;
+        this.posts = posts;
         this.root = Path.of(props.storage().dir()).toAbsolutePath().normalize();
     }
 
@@ -55,6 +58,7 @@ public class PhotoCleanup {
         for (String url : e.urls()) {
             if (url == null || !url.startsWith(PREFIX)) continue;
             if (properties.countImageUses(url) > 0) continue; // still used by another listing
+            if (posts.countByImageUrl(url) > 0) continue; // used by an offer / update post
             if (properties.pendingChangeTexts().stream().anyMatch(t -> t.contains(url))) continue; // in an edit awaiting approval
             deleteWithVariants(url);
         }
@@ -65,6 +69,7 @@ public class PhotoCleanup {
         Path dir = root.resolve("properties");
         if (!Files.isDirectory(dir)) return;
         Set<String> used = new HashSet<>(properties.uploadedImageUrls());
+        used.addAll(posts.imageUrls()); // photos of offer / update posts
         List<String> held = properties.pendingChangeTexts();
         Instant cutoff = Instant.now().minus(GRACE);
         int removed = 0;

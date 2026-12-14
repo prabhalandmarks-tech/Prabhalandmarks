@@ -19,6 +19,10 @@ import java.util.Optional;
 
 public interface EnquiryRepository extends JpaRepository<Enquiry, Long> {
 
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("delete from Enquiry e where e.user.id = :userId")
+    int deleteByUserId(@org.springframework.data.repository.query.Param("userId") Long userId);
+
     Optional<Enquiry> findByUserIdAndPropertyIdAndType(Long userId, Long propertyId, Enquiry.Type type);
 
     @EntityGraph(attributePaths = "property")
