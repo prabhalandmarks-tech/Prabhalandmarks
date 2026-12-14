@@ -82,6 +82,9 @@ app:
     email: ${ADMIN_EMAIL:rp@gmail.com}
     password: ${ADMIN_PASSWORD:Nani@143}
     name: ${ADMIN_NAME:Super Admin}
+    # Set ADMIN_RESET_PASSWORD=true (with a new ADMIN_PASSWORD) to change the Super Admin password from the
+    # server, e.g. when it is forgotten. Applied at start-up; set it back to false afterwards.
+    reset-password: ${ADMIN_RESET_PASSWORD:false}
   otp:
     # dev-mode=true returns the OTP in the API response so you can test without SMS.
     # It is forced off by the "prod" profile.

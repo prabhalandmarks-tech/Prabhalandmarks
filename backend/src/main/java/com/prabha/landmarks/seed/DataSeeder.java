@@ -69,7 +69,22 @@ public class DataSeeder implements ApplicationRunner {
 
     private void seedAdmin() {
         String email = props.admin().email().trim().toLowerCase();
-        if (users.findByEmailIgnoreCase(email).isPresent()) return;
+        var existing = users.findByEmailIgnoreCase(email);
+        if (existing.isPresent()) {
+            User admin = existing.get();
+            String pwd = props.admin().password();
+            if (props.admin().resetPassword() && pwd != null && !pwd.isBlank()
+                    && (admin.getPasswordHash() == null || !encoder.matches(pwd, admin.getPasswordHash()))) {
+                if (pwd.length() < 10) {
+                    log.error("ADMIN_RESET_PASSWORD is on but ADMIN_PASSWORD is shorter than 10 characters; password NOT changed.");
+                    return;
+                }
+                admin.setPasswordHash(encoder.encode(pwd));
+                users.save(admin);
+                log.warn("Super Admin password for {} was reset from ADMIN_PASSWORD. Set ADMIN_RESET_PASSWORD back to false.", email);
+            }
+            return;
+        }
         User admin = new User();
         admin.setFullName(props.admin().name());
         admin.setEmail(email);

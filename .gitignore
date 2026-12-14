@@ -9,3 +9,4 @@ backups/
 frontend/node_modules/
 *.dump
 .local-staff-login.txt
+.local-admin-password.txt

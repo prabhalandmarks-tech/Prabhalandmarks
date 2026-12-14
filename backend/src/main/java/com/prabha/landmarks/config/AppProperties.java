@@ -22,7 +22,8 @@ public record AppProperties(
 ) {
     public record Jwt(String secret, long userTtlHours, long adminTtlHours) {}
 
-    public record Admin(String email, String password, String name) {}
+    /** resetPassword: when true, the existing Super Admin's password is set to {@code password} on start-up. */
+    public record Admin(String email, String password, String name, boolean resetPassword) {}
 
     public record Otp(boolean devMode, String provider, int ttlSeconds, int maxAttempts, int length, Msg91 msg91) {}
 
