@@ -3,7 +3,7 @@
  * Copyright (c) 2025-2026 Lankalapalli Veera Venkata Nagendra. All rights reserved.
  * Developer: flashdeveloper8@gmail.com | https://www.linkedin.com/in/flash-developer | WhatsApp +91 99665 90280
  */
-import { useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -69,7 +69,12 @@ const FACING = ['East', 'West', 'North', 'South', 'North-East', 'North-West', 'S
 
 /* --------------------------------------------------------------- component */
 
-export default function PropertyWizard() {
+/** API root for the wizard: the console, or a property owner's own listings. */
+const ApiBase = createContext('/api/admin')
+
+export default function PropertyWizard({ seller = false }: { seller?: boolean }) {
+  const base = seller ? '/api/me/seller' : '/api/admin'
+  const backTo = seller ? '/account?tab=listings' : '/admin/properties'
   const { id } = useParams()
   const editing = !!id
   const [sp] = useSearchParams()
@@ -77,9 +82,9 @@ export default function PropertyWizard() {
   const qc = useQueryClient()
   const toast = useToast()
   const { admin } = useAuth()
-  const isStaff = admin?.role === 'STAFF'
+  const isStaff = seller || admin?.role === 'STAFF'
   const { data: meta } = useMeta()
-  const { data: allTypes } = useQuery({ queryKey: ['admin', 'types'], queryFn: () => api<PropertyType[]>('/api/admin/property-types') })
+  const { data: allTypes } = useQuery({ queryKey: [base, 'types'], queryFn: () => api<PropertyType[]>(`${base}/property-types`) })
 
   const [step, setStep] = useState(0)
   const [division, setDivision] = useState<Division | null>((sp.get('division') as Division) || null)
@@ -93,10 +98,16 @@ export default function PropertyWizard() {
   const [saving, setSaving] = useState<null | 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'>(null)
   const [currentStatus, setCurrentStatus] = useState<string>('DRAFT')
   const [code, setCode] = useState<string | null>(null)
+  const { user } = useAuth()
+  useEffect(() => {
+    if (seller && !editing && user) {
+      setF((cur) => (cur.ownerName || cur.ownerPhone ? cur : { ...cur, ownerName: user.fullName, ownerPhone: user.mobile ? '+91 ' + user.mobile : '', ownerEmail: user.email ?? '' }))
+    }
+  }, [seller, editing, user])
 
   const existing = useQuery({
-    queryKey: ['admin', 'property', id],
-    queryFn: () => api<PropertyDetail>(`/api/admin/properties/${id}`),
+    queryKey: [base, 'property', id],
+    queryFn: () => api<PropertyDetail>(`${base}/properties/${id}`),
     enabled: editing,
   })
 
@@ -217,15 +228,16 @@ export default function PropertyWizard() {
     }
     try {
       const r = editing
-        ? await api<PropertyDetail>(`/api/admin/properties/${id}`, { method: 'PUT', body })
-        : await api<PropertyDetail>('/api/admin/properties', { method: 'POST', body })
+        ? await api<PropertyDetail>(`${base}/properties/${id}`, { method: 'PUT', body })
+        : await api<PropertyDetail>(`${base}/properties`, { method: 'POST', body })
       qc.invalidateQueries({ queryKey: ['admin'] })
+      qc.invalidateQueries({ queryKey: ['seller'] })
       qc.invalidateQueries({ queryKey: ['properties'] })
       qc.invalidateQueries({ queryKey: ['property', r.code] })
       qc.invalidateQueries({ queryKey: ['meta'] })
       if (isStaff) {
-        toast.success('Sent for approval', `${r.code} · An admin will review it before it goes live.`)
-        nav('/admin/properties')
+        toast.success('Sent for approval', `${r.code} · ${seller ? 'Our team' : 'An admin'} will review it before it goes live.`)
+        nav(backTo)
         return
       }
       toast.success(
@@ -248,11 +260,12 @@ export default function PropertyWizard() {
   if (editing && existing.error) return <p className="text-red-600">{errorMessage(existing.error)}</p>
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <ApiBase.Provider value={base}>
+    <div className={cn('mx-auto max-w-5xl', seller && 'px-4 pb-16 pt-28 sm:px-6 sm:pt-32')}>
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <Link to="/admin/properties" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink-900">
-            <ArrowLeft className="h-4 w-4" /> Properties
+          <Link to={backTo} className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink-900">
+            <ArrowLeft className="h-4 w-4" /> {seller ? 'My listings' : 'Properties'}
           </Link>
           <h1 className="mt-2 text-[28px] font-medium sm:text-[32px]">{editing ? `Edit ${code}` : 'List a new property'}</h1>
         </div>
@@ -562,9 +575,11 @@ export default function PropertyWizard() {
                 <textarea rows={3} className="input" value={String(f.documentationDetails)} onChange={(e) => set('documentationDetails', e.target.value)} />
               </Field>
 
-              <SubHead>Owner details (optional)</SubHead>
+              <SubHead>{seller ? 'Your contact details' : 'Owner details (optional)'}</SubHead>
               <p className="-mt-2 text-sm text-muted sm:col-span-2">
-                For properties the owner handles directly. Kept private unless you switch on “Show owner contact on the website”.
+                {seller
+                  ? 'Our advisors use these to reach you about enquiries. Switch on “Show owner contact on the website” if buyers and tenants may call you directly.'
+                  : 'For properties the owner handles directly. Kept private unless you switch on “Show owner contact on the website”.'}
               </p>
               <Field label="Owner name" error={errors.ownerName}>
                 <input className={inp(errors.ownerName)} value={String(f.ownerName)} onChange={(e) => set('ownerName', e.target.value)} />
@@ -697,6 +712,7 @@ export default function PropertyWizard() {
         </div>
       </div>
     </div>
+    </ApiBase.Provider>
   )
 }
 
@@ -881,6 +897,7 @@ async function compress(file: File, enhance = false): Promise<Blob> {
 }
 
 function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.Dispatch<React.SetStateAction<Img[]>> }) {
+  const uploadBase = useContext(ApiBase)
   const toast = useToast()
   const input = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState<number | null>(null)
@@ -908,7 +925,7 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
         form.append('files', blob, file.name.replace(/\.\w+$/, '') + (blob.type === 'image/jpeg' ? '.jpg' : '.' + file.name.split('.').pop()))
       }
       setStage('Uploading…')
-      const res = await uploadFiles<{ url: string }[]>('/api/admin/uploads', form, setProgress)
+      const res = await uploadFiles<{ url: string }[]>(`${uploadBase}/uploads`, form, setProgress)
       setImages((cur) => {
         const next = [...cur, ...res.map((r) => ({ url: r.url, caption: '', cover: false }))]
         if (!next.some((i) => i.cover) && next[0]) next[0] = { ...next[0], cover: true }
@@ -1075,7 +1092,7 @@ function PhotoManager({ images, setImages }: { images: Img[]; setImages: React.D
             try {
               const form = new FormData()
               form.append('files', jpeg, 'edited.jpg')
-              const [res] = await uploadFiles<{ url: string }[]>('/api/admin/uploads', form)
+              const [res] = await uploadFiles<{ url: string }[]>(`${uploadBase}/uploads`, form)
               const at = editing
               setImages((cur) => cur.map((im, k) => (k === at ? { ...im, url: res.url } : im)))
               setEditing(null)

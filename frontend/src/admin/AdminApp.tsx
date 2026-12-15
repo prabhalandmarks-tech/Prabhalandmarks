@@ -15,6 +15,7 @@ import {
   Loader2,
   LogOut,
   Menu,
+  CreditCard,
   Megaphone,
   MessageSquareQuote,
   MessageSquareText,
@@ -50,6 +51,7 @@ const Approvals = lazy(() => import('./Approvals'))
 const StaffPage = lazy(() => import('./Staff'))
 const ReviewsPage = lazy(() => import('./Reviews'))
 const MarketingPage = lazy(() => import('./Marketing'))
+const PlansPage = lazy(() => import('./Plans'))
 const MyAccount = lazy(() => import('./Settings').then((m) => ({ default: () => <div className="max-w-3xl"><m.ChangePassword /></div> })))
 
 type NavItem = { to: string; label: string; icon: typeof Building2; end?: boolean; match?: string; badge?: 'approvals' }
@@ -89,6 +91,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote },
       { to: '/admin/marketing', label: 'Marketing', icon: Megaphone },
     ],
+  },
+  {
+    group: 'Owner plans',
+    items: [{ to: '/admin/plans', label: 'Plans & payments', icon: CreditCard }],
   },
   {
     group: 'System',
@@ -190,6 +196,7 @@ function Shell() {
               <Route path="users" element={<UsersPage />} />
               <Route path="reviews" element={<ReviewsPage />} />
               <Route path="marketing" element={<MarketingPage />} />
+              <Route path="plans" element={<PlansPage />} />
               <Route path="categories" element={<Catalog />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="activity" element={<Activity />} />
@@ -212,7 +219,7 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
     enabled: !isStaff,
     refetchInterval: 60_000,
   }).data?.length ?? 0
-  const groups = isStaff ? STAFF_NAV : NAV.filter((g) => g.group !== 'Team' || isSuper)
+  const groups = isStaff ? STAFF_NAV : NAV.filter((g) => (g.group !== 'Team' && g.group !== 'Owner plans') || isSuper)
   return (
     <div className="flex h-full flex-1 flex-col overflow-y-auto">
       <Link to="/admin" className={cn('flex h-[72px] shrink-0 items-center border-b border-line', collapsed ? 'justify-center' : 'px-6')}>

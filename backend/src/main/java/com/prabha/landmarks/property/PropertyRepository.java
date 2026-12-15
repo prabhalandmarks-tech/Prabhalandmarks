@@ -115,4 +115,23 @@ public interface PropertyRepository extends JpaRepository<Property, Long>, JpaSp
 
     @Query("select i.url from PropertyImage i where i.url like '/uploads/%'")
     List<String> uploadedImageUrls();
+
+    /** Listings that count against an owner's plan: on the website or waiting, and not yet sold or rented out. */
+    @org.springframework.data.jpa.repository.Query("select count(p) from Property p where p.createdBy = :uid and p.status <> :off and p.availability not in :closed")
+    long countOwnerListings(@org.springframework.data.repository.query.Param("uid") Long uid,
+                            @org.springframework.data.repository.query.Param("off") Enums.ListingStatus off,
+                            @org.springframework.data.repository.query.Param("closed") java.util.Collection<Enums.Availability> closed);
+
+    /** Takes an owner's live listings off the website when the plan runs out. */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("update Property p set p.status = :off, p.pausedByPlan = true where p.createdBy = :uid and p.status = :live")
+    int pauseOwnerListings(@org.springframework.data.repository.query.Param("uid") Long uid,
+                           @org.springframework.data.repository.query.Param("live") Enums.ListingStatus live,
+                           @org.springframework.data.repository.query.Param("off") Enums.ListingStatus off);
+
+    /** Puts them back when the owner renews. */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("update Property p set p.status = :live, p.pausedByPlan = false where p.createdBy = :uid and p.pausedByPlan = true")
+    int resumeOwnerListings(@org.springframework.data.repository.query.Param("uid") Long uid,
+                            @org.springframework.data.repository.query.Param("live") Enums.ListingStatus live);
 }

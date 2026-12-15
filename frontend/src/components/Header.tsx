@@ -144,7 +144,7 @@ export function Header() {
             </a>
           )}
           <Link
-            to="/contact?topic=list"
+            to="/pricing"
             className={'btn-gold btn-sm hidden md:inline-flex'}
           >
             <Plus className="h-4 w-4" /> List your property
@@ -195,7 +195,7 @@ export function Header() {
           ))}
         </nav>
         <div className="mx-3 mb-3">
-          <Link to="/contact?topic=list" className="btn-gold w-full">
+          <Link to="/pricing" className="btn-gold w-full">
             <Plus className="h-4 w-4" /> List your property
           </Link>
         </div>

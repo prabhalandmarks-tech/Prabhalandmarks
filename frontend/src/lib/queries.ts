@@ -6,7 +6,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import { useAuth } from './auth'
-import type { Division, Meta, Page, Post, PropertyCard, PropertyDetail, PublicReviews, RecentDeals } from './types'
+import type { Division, Meta, Page, PlansResponse, Post, PropertyCard, PropertyDetail, PublicReviews, RecentDeals } from './types'
 
 export function useMeta() {
   return useQuery({
@@ -22,6 +22,15 @@ export function useRecentDeals(division: Division) {
     queryKey: ['recent-deals', division],
     queryFn: () => api<RecentDeals>('/api/public/recent-deals', { query: { division } as never }),
     staleTime: 5 * 60_000,
+  })
+}
+
+/** Plans for property owners (Bronze, Silver, Gold...) and whether online payment is set up. */
+export function usePlans() {
+  return useQuery({
+    queryKey: ['plans'],
+    queryFn: () => api<PlansResponse>('/api/public/plans'),
+    staleTime: 10 * 60_000,
   })
 }
 

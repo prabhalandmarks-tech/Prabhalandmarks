@@ -358,3 +358,77 @@ export interface Post {
   sending: boolean
   createdAt: string
 }
+
+export type PlanTier = 'BRONZE' | 'SILVER' | 'GOLD' | 'PLATINUM'
+
+/** A paid plan that lets a property owner list on the website. */
+export interface Plan {
+  id: number
+  name: string
+  tagline: string | null
+  tier: PlanTier
+  priceRupees: number
+  durationDays: number
+  maxListings: number
+  features: string[]
+  popular: boolean
+  active: boolean
+  sortOrder: number
+}
+
+export interface PlansResponse {
+  plans: Plan[]
+  paymentsReady: boolean
+}
+
+export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'EXPIRED' | 'FAILED'
+
+export interface Subscription {
+  id: number
+  planId: number | null
+  planName: string
+  tier: PlanTier
+  amountRupees: number
+  maxListings: number
+  durationDays: number
+  status: SubscriptionStatus
+  orderId: string | null
+  paymentId: string | null
+  method: string | null
+  startsAt: string | null
+  endsAt: string | null
+  paidAt: string | null
+  createdAt: string
+}
+
+export interface MySubscription {
+  active: Subscription | null
+  listingsUsed: number
+  history: Subscription[]
+}
+
+export interface Checkout {
+  subscriptionId: number
+  orderId: string
+  amountPaise: number
+  currency: string
+  keyId: string
+  planName: string
+  name: string
+  email: string
+  mobile: string
+}
+
+export interface AdminSubscription extends Subscription {
+  userId: number
+  userName: string
+  userEmail: string | null
+  userMobile: string | null
+}
+
+export interface RevenueSummary {
+  activeSubscribers: number
+  revenueRupees: number
+  revenueThisMonthRupees: number
+  paidCount: number
+}

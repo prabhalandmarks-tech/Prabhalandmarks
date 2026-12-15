@@ -43,7 +43,7 @@ public class SeoController {
 
     private static final MediaType HTML_UTF8 = MediaType.parseMediaType("text/html;charset=UTF-8");
 
-    private static final List<String> STATIC_PAGES = List.of("/", "/sales", "/rentals", "/about", "/contact");
+    private static final List<String> STATIC_PAGES = List.of("/", "/sales", "/rentals", "/pricing", "/about", "/contact");
 
     private final PropertyRepository properties;
     private final String site;

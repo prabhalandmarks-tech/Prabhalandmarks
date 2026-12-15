@@ -150,3 +150,13 @@
   .deal-marquee { animation: none; overflow-x: auto; width: auto; }
   .deal-flash { animation: none; }
 }
+
+/* offers: scrolling ticker under the hero, and the showcase's progress bar */
+.ticker-track { animation: deal-marquee linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.offer-progress { width: 0; animation: offer-progress linear forwards; }
+@keyframes offer-progress { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker { overflow-x: auto; }
+}

@@ -146,6 +146,41 @@ public final class EmailTemplates {
         return new Email(post.getTitle(), layout(preheader, esc(post.getTitle()), body.toString()));
     }
 
+    /* ================================================================ owner plans */
+
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd MMM yyyy").withZone(ZoneId.of("Asia/Kolkata"));
+
+    /** Receipt when an owner's plan starts. */
+    public Email planActivated(User u, com.prabha.landmarks.billing.Subscription s) {
+        String until = s.getEndsAt() == null ? "" : DAY.format(s.getEndsAt());
+        StringBuilder rows = new StringBuilder();
+        row(rows, "Plan", esc(s.getPlanName()));
+        row(rows, "Amount", s.getAmountPaise() > 0 ? "&#8377;" + String.format("%,d", s.getAmountPaise() / 100) : "Complimentary");
+        row(rows, "Listings", s.getMaxListings() + " propert" + (s.getMaxListings() == 1 ? "y" : "ies"));
+        row(rows, "Valid", (s.getStartsAt() == null ? "" : DAY.format(s.getStartsAt()) + " &ndash; ") + esc(until));
+        if (s.getPaymentId() != null) row(rows, "Payment ID", esc(s.getPaymentId()));
+        String body = p("Hi " + esc(firstName(u.getFullName())) + ",")
+                + p("Thank you! Your <b>" + esc(s.getPlanName()) + "</b> plan is active. You can now list your properties on Prabha Landmarks.")
+                + table(rows.toString()) + spacer(18)
+                + steps(List.of("Open <b>My listings</b> and tap <b>Add property</b>.",
+                        "Add details and photos; our photo editor makes them look their best.",
+                        "Our team checks the listing and puts it live, usually within a few hours."))
+                + spacer(14) + button(b.site() + "/account?tab=listings", "Add your property")
+                + contactStrip("Need help with your listing? We're here.") + signature();
+        return new Email("Your " + s.getPlanName() + " plan is active",
+                layout("List up to " + s.getMaxListings() + " properties until " + until + ".", "Your plan is active", body));
+    }
+
+    /** Notice when an owner's plan has ended and the listings went offline. */
+    public Email planExpired(User u, com.prabha.landmarks.billing.Subscription s) {
+        String body = p("Hi " + esc(firstName(u.getFullName())) + ",")
+                + p("Your <b>" + esc(s.getPlanName()) + "</b> plan has ended, so your listings are no longer shown on our website.")
+                + infoBox("Renew any time: your listings and photos are saved and go back online as soon as you renew.")
+                + spacer(16) + button(b.site() + "/pricing", "Renew my plan")
+                + contactStrip("Questions about plans? Call us.") + signature();
+        return new Email("Your " + s.getPlanName() + " plan has ended", layout("Renew to put your listings back online.", "Your plan has ended", body));
+    }
+
     /* ================================================================ office: new customer */
 
     public Email newCustomer(User u) {

@@ -62,6 +62,8 @@ public class SecurityConfig {
                         // only the Super Admin onboards staff
                         .requestMatchers("/api/admin/staff/**").hasRole("SUPER_ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/users/*").hasRole("SUPER_ADMIN")
+                        // plans, payments and revenue are for the Super Admin
+                        .requestMatchers("/api/admin/plans/**", "/api/admin/subscriptions/**").hasRole("SUPER_ADMIN")
                         // staff may work on their own listings; ownership is checked in the service
                         .requestMatchers(HttpMethod.GET, "/api/admin/properties", "/api/admin/properties/*",
                                 "/api/admin/property-types").hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")
@@ -71,6 +73,8 @@ public class SecurityConfig {
                                 .hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/properties/*").hasAnyRole("STAFF", "ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        // property owners (customer accounts) buy plans and list their own properties
+                        .requestMatchers("/api/me/seller/**", "/api/me/subscription/**", "/api/me/subscription").hasRole("USER")
                         .requestMatchers("/api/me/**").authenticated()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())));

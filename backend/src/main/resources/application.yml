@@ -101,6 +101,13 @@ app:
     from-name: Prabha Landmarks
     # Brevo HTTPS API key (free plan, 300 emails/day). When set it is used instead of SMTP.
     brevo-api-key: ${BREVO_API_KEY:}
+  razorpay:
+    # Razorpay Dashboard -> Account & Settings -> API keys. Leave empty to turn online payment off.
+    # Test keys (rzp_test_...) take no real money; switch to live keys after Razorpay activates the account.
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    # The secret you type when adding the webhook (Dashboard -> Webhooks).
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
   storage:
     dir: ${STORAGE_DIR:./uploads}
     max-file-size-bytes: 10485760

@@ -18,6 +18,8 @@ const Contact = lazy(() => import('./pages/Contact'))
 const Account = lazy(() => import('./pages/Account'))
 const Legal = lazy(() => import('./pages/Legal'))
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'))
+const Pricing = lazy(() => import('./pages/Pricing'))
+const SellerListing = lazy(() => import('./pages/SellerListing'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
@@ -38,8 +40,12 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="account" element={<Account />} />
+        <Route path="account/listings/new" element={<SellerListing />} />
+        <Route path="account/listings/:id/edit" element={<SellerListing />} />
+        <Route path="pricing" element={<Pricing />} />
         <Route path="privacy" element={<Legal kind="privacy" />} />
         <Route path="terms" element={<Legal kind="terms" />} />
+        <Route path="refunds" element={<Legal kind="refunds" />} />
         <Route path="unsubscribe" element={<Unsubscribe />} />
         <Route path="*" element={<NotFound />} />
       </Route>

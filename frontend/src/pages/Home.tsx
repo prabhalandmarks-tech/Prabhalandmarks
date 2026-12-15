@@ -29,7 +29,7 @@ import { Reveal } from '../components/Reveal'
 import { PropertyCard, PropertyCardSkeleton } from '../components/PropertyCard'
 import { SmartImage } from '../components/ui'
 import { RecentDeals } from '../components/RecentDeals'
-import { OffersUpdates } from '../components/OffersUpdates'
+import { OffersTicker, OffersUpdates } from '../components/OffersUpdates'
 import { useMeta, useProperties, useReviews } from '../lib/queries'
 import { img } from '../lib/format'
 import type { Division } from '../lib/types'
@@ -314,8 +314,14 @@ export default function Home() {
         </div>
       </section>
 
+      {/* --------------------------------------------------- OFFERS TICKER */}
+      <OffersTicker />
+
       {/* ------------------------- TRACK RECORD (recently sold / rented out) */}
       <RecentDeals division={heroDivision} />
+
+      {/* ------------------------------------------------- OFFERS & UPDATES */}
+      <OffersUpdates />
 
       {/* ------------------------------------- FEATURED (selected tab first) */}
       {(heroDivision === 'SALES' ? FEATURED : [...FEATURED].reverse()).map((f, i) => (
@@ -333,9 +339,6 @@ export default function Home() {
           <FeaturedRail division={f.division} />
         </Section>
       ))}
-
-      {/* ------------------------------------------------- OFFERS & UPDATES */}
-      <OffersUpdates />
 
       {/* ------------------------------------------------------- DIVISIONS */}
       <Reveal as="section" className="container-x pb-14 sm:pb-20">
@@ -511,7 +514,7 @@ export default function Home() {
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-              <Link to="/contact?topic=list" className="btn-gold py-3.5">
+              <Link to="/pricing" className="btn-gold py-3.5">
                 List your property <ArrowRight className="h-4 w-4" />
               </Link>
               {whatsapp ? (

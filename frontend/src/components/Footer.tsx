@@ -111,7 +111,7 @@ export function Footer() {
             { to: '/rentals?category=COMMERCIAL&types=SHOP', l: 'Shops for rent' },
             { to: '/sales?category=COMMERCIAL', l: 'Commercial property for sale' },
             ...locs.slice(0, 3).map((l) => ({ to: `/rentals?category=COMMERCIAL&location=${encodeURIComponent(l.locality)}`, l: `Commercial in ${l.locality}` })),
-            { to: '/contact?topic=list', l: 'List your property with us' },
+            { to: '/pricing', l: 'List your property (owner plans)' },
           ]} />
         </div>
       )}
@@ -124,6 +124,7 @@ export function Footer() {
             <Link to="/contact" className="hover:text-white">Contact</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>
             <Link to="/terms" className="hover:text-white">Terms</Link>
+            <Link to="/refunds" className="hover:text-white">Refunds</Link>
           </div>
         </div>
         <DeveloperCredit />

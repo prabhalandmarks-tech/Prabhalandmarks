@@ -106,7 +106,7 @@ public class AdminPropertyController {
         List<Property> pending = service.pendingReview();
         Map<Long, String> names = new HashMap<>();
         users.findAllById(pending.stream().map(Property::getCreatedBy).filter(java.util.Objects::nonNull).distinct().toList())
-                .forEach(u -> names.put(u.getId(), u.getFullName()));
+                .forEach(u -> names.put(u.getId(), u.getRole() == com.prabha.landmarks.user.Role.USER ? u.getFullName() + " (owner)" : u.getFullName()));
         return pending.stream().map(p -> new ReviewItem(service.toCard(p),
                 names.getOrDefault(p.getCreatedBy(), "Staff"), p.getSubmittedAt(), p.getPendingChanges() != null)).toList();
     }

@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Heart, Loader2, LogOut, MessageSquareText, UserRound } from 'lucide-react'
+import { Building2, Heart, Loader2, LogOut, MessageSquareText, UserRound } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { api, errorMessage } from '../lib/api'
 import type { MyEnquiry, PropertyCard as Card, User } from '../lib/types'
@@ -15,10 +15,12 @@ import { EmptyState, Field } from '../components/ui'
 import { cn, formatDate, img, priceLabel } from '../lib/format'
 import { useToast } from '../lib/toast'
 import { usePageMeta } from '../lib/seo'
+import { MyListings } from './MyListings'
 
 const TABS = [
   { k: 'saved', l: 'Saved properties', icon: Heart },
   { k: 'enquiries', l: 'My enquiries', icon: MessageSquareText },
+  { k: 'listings', l: 'My listings', icon: Building2 },
   { k: 'profile', l: 'Profile', icon: UserRound },
 ] as const
 
@@ -86,6 +88,7 @@ export default function Account() {
       <div className="mt-8">
         {tab === 'saved' && <Saved />}
         {tab === 'enquiries' && <Enquiries />}
+        {tab === 'listings' && <MyListings />}
         {tab === 'profile' && <Profile user={user} />}
       </div>
     </div>

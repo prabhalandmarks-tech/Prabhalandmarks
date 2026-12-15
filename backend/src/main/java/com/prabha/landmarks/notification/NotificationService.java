@@ -162,6 +162,19 @@ public class NotificationService {
         return new CampaignResult(sent, failed);
     }
 
+    /** Plan receipt (activated) or plan-ended notice to a property owner. In the background; never throws. */
+    @Async
+    public void sendPlanEmail(com.prabha.landmarks.user.User u, com.prabha.landmarks.billing.Subscription s, boolean activated) {
+        if (u.getEmail() == null || u.getEmail().isBlank()) return;
+        EmailTemplates t = templates();
+        EmailTemplates.Email mail = activated ? t.planActivated(u, s) : t.planExpired(u, s);
+        if (!isConfigured()) {
+            logRow(null, u.getEmail(), mail.subject(), "SKIPPED", "Email not configured");
+            return;
+        }
+        deliver(null, u.getEmail(), mail, null);
+    }
+
     /** Business details from Admin -> Settings, read fresh so edits show up in the next email. */
     EmailTemplates templates() {
         return new EmailTemplates(new EmailTemplates.Brand(

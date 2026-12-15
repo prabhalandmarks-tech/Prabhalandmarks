@@ -47,6 +47,13 @@ services:
         value: "true"
       - key: MAIL_FROM
         value: prabhalandmarks@gmail.com
+      # Razorpay (owner plans): paste the keys in prabha-api -> Environment; empty = online payment off
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
       # 512 MB instance: modest heap, low-overhead collector, quick start on 0.1 CPU
       - key: JAVA_OPTS
         value: -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError

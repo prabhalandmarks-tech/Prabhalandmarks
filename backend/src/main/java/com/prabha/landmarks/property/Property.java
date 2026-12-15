@@ -93,6 +93,8 @@ public class Property {
     private long viewCount;
     private Instant publishedAt;
     private Long createdBy;
+    /** An owner listing taken off the website because the owner's plan ran out. */
+    private boolean pausedByPlan;
 
     // review of staff work
     @Enumerated(EnumType.STRING) private ReviewStatus reviewStatus = ReviewStatus.APPROVED;
