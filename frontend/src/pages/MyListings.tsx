@@ -53,7 +53,11 @@ export function MyListings() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold-200"><Crown className="h-3.5 w-3.5" /> For property owners</span>
           <h2 className="mt-4 text-3xl font-medium sm:text-4xl">Sell or rent out your property with us</h2>
           <p className="mt-3 text-white/70">Choose a plan, add your property with photos, and our team puts it live, usually within hours.</p>
-          <Link to="/pricing" className="btn-gold mt-6"><Sparkles className="h-4 w-4" /> See plans</Link>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/account/listings/new" className="btn-gold"><Plus className="h-4 w-4" /> Add your property</Link>
+            <Link to="/pricing" className="btn rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"><Sparkles className="h-4 w-4" /> See plans</Link>
+          </div>
+          <p className="mt-3 text-xs text-white/55">Add details and photos first; choose a plan and pay at the last step.</p>
         </div>
       </div>
     )
@@ -85,7 +89,7 @@ export function MyListings() {
           </div>
           <div className="flex flex-wrap gap-2">
             {full ? (
-              <Link to="/pricing" className="btn-gold"><Crown className="h-4 w-4" /> Upgrade for more listings</Link>
+              <Link to="/account/listings/new" className="btn-gold"><Crown className="h-4 w-4" /> Add more (upgrade at the end)</Link>
             ) : (
               <Link to="/account/listings/new" className="btn-primary"><Plus className="h-4 w-4" /> Add property</Link>
             )}

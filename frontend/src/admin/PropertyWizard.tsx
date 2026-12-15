@@ -31,8 +31,9 @@ import {
 } from 'lucide-react'
 import { api, ApiError, errorMessage, uploadFiles } from '../lib/api'
 import { PhotoEditor } from '../components/PhotoEditor'
+import { PlanPicker } from '../components/PlanPicker'
 import { autoEnhance, loadBitmap, NO_EDIT, render as renderPhoto, toJpeg } from '../lib/photoEdit'
-import type { Category, CustomField, Division, PropertyDetail, PropertyType } from '../lib/types'
+import type { Category, CustomField, Division, MySubscription, PropertyDetail, PropertyType } from '../lib/types'
 import { useMeta } from '../lib/queries'
 import { AREA_UNIT, CONSTRUCTION, FURNISHING, AVAILABILITY, cn, formatArea, img, priceLabel } from '../lib/format'
 import { Field, Spinner } from '../components/ui'
@@ -99,6 +100,10 @@ export default function PropertyWizard({ seller = false }: { seller?: boolean })
   const [currentStatus, setCurrentStatus] = useState<string>('DRAFT')
   const [code, setCode] = useState<string | null>(null)
   const { user } = useAuth()
+  const subQ = useQuery({ queryKey: ['me', 'subscription'], queryFn: () => api<MySubscription>('/api/me/subscription'), enabled: seller })
+  const activePlan = subQ.data?.active ?? null
+  const needsPlan = seller && !!subQ.data && (!activePlan || (!editing && subQ.data.listingsUsed >= activePlan.maxListings))
+  const [planFor, setPlanFor] = useState<null | 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'>(null)
   useEffect(() => {
     if (seller && !editing && user) {
       setF((cur) => (cur.ownerName || cur.ownerPhone ? cur : { ...cur, ownerName: user.fullName, ownerPhone: user.mobile ? '+91 ' + user.mobile : '', ownerEmail: user.email ?? '' }))
@@ -210,7 +215,25 @@ export default function PropertyWizard({ seller = false }: { seller?: boolean })
   const publishable = checks.every((c) => c.ok)
 
   /* ---------------------------------------------------------------- save */
-  async function save(status: 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED') {
+  /** Owners without a (big enough) plan choose and pay for one at this point, then the listing is sent. */
+  function save(status: 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED') {
+    if (seller && needsPlan) {
+      if (!division || !category || !f.propertyType) return
+      if (!validate(3)) {
+        setStep(3)
+        return
+      }
+      // check again first: the owner may have bought a plan in another tab
+      subQ.refetch().then(({ data: d }) => {
+        if (d?.active && (editing || d.listingsUsed < d.active.maxListings)) doSave(status)
+        else setPlanFor(status)
+      })
+      return
+    }
+    return doSave(status)
+  }
+
+  async function doSave(status: 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED') {
     if (!division || !category || !f.propertyType) return
     if (!validate(3)) {
       setStep(3)
@@ -246,6 +269,11 @@ export default function PropertyWizard({ seller = false }: { seller?: boolean })
       )
       nav(`/admin/properties?division=${r.division}`)
     } catch (e) {
+      if (seller && e instanceof ApiError && (e.code === 'PLAN_REQUIRED' || e.code === 'PLAN_LIMIT')) {
+        subQ.refetch()
+        setPlanFor(status)
+        return
+      }
       if (e instanceof ApiError && e.fields) {
         setErrors(e.fields)
         setStep(3)
@@ -276,17 +304,25 @@ export default function PropertyWizard({ seller = false }: { seller?: boolean })
         )}
       </div>
 
+      {seller && subQ.data && !activePlan && !editing && (
+        <div className="mb-6 flex gap-3 rounded-2xl border border-gold-200 bg-gold-100/70 px-4 py-3.5 text-sm text-ink-900">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
+          <p><b>No plan yet? No problem.</b> Add your property details and photos first. You'll choose a plan and pay securely at the last step.</p>
+        </div>
+      )}
       {p?.reviewStatus === 'PENDING' && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <b>Waiting for approval.</b>{' '}
-          {p.pendingChanges
-            ? 'These changes were sent by staff. The website shows the approved version until an admin approves them.'
-            : 'This listing was sent by staff and is not on the website yet.'}
+          {seller
+            ? p.pendingChanges ? 'Our team is checking your changes. The website shows the earlier version until then.' : 'Our team is checking your listing. It goes live once approved, usually within a few hours.'
+            : p.pendingChanges
+              ? 'These changes were sent by staff. The website shows the approved version until an admin approves them.'
+              : 'This listing was sent by staff and is not on the website yet.'}
         </div>
       )}
       {p?.reviewStatus === 'REJECTED' && (
         <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          <b>Sent back by admin.</b> {p.reviewNote || 'Please review the details and submit again.'}
+          <b>{seller ? 'Changes needed.' : 'Sent back by admin.'}</b> {p.reviewNote || 'Please review the details and submit again.'}
         </div>
       )}
 
@@ -663,11 +699,17 @@ export default function PropertyWizard({ seller = false }: { seller?: boolean })
                 {isStaff ? (
                 <div className="mt-4 grid gap-3">
                   <p className="rounded-xl bg-sand px-4 py-3 text-sm text-ink-800">
-                    An admin reviews every listing before it goes on the website.
+                    {seller
+                      ? needsPlan
+                        ? activePlan
+                          ? `Your ${activePlan.planName} plan's listings are all in use. Choose a bigger plan to add this one; it starts right away.`
+                          : 'Last step: choose a plan and pay securely. Your listing goes to our team for review straight after.'
+                        : 'Our team checks every listing before it goes live, usually within a few hours.'
+                      : 'An admin reviews every listing before it goes on the website.'}
                     {editing && currentStatus === 'PUBLISHED' && ' The live listing stays as it is until your changes are approved.'}
                   </p>
-                  <button className="btn-primary py-3.5" disabled={!!saving} onClick={() => save('DRAFT')}>
-                    {saving && <Loader2 className="h-4 w-4 animate-spin" />} Submit for approval
+                  <button className={cn('py-3.5', seller && needsPlan ? 'btn-gold' : 'btn-primary')} disabled={!!saving} onClick={() => save('DRAFT')}>
+                    {saving && <Loader2 className="h-4 w-4 animate-spin" />} {seller && needsPlan ? 'Choose plan & submit' : seller ? 'Submit for review' : 'Submit for approval'}
                   </button>
                 </div>
                 ) : (
@@ -701,7 +743,7 @@ export default function PropertyWizard({ seller = false }: { seller?: boolean })
         <div className="flex gap-2">
           {step >= 3 && step < 6 && (
             <button className="btn-ghost hidden sm:inline-flex" disabled={!!saving} onClick={() => save(editing && currentStatus !== 'DRAFT' ? (currentStatus as 'PUBLISHED') : 'DRAFT')}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />} {isStaff ? 'Submit for approval' : editing ? 'Save changes' : 'Save draft'}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />} {seller ? (needsPlan ? 'Choose plan & submit' : 'Submit for review') : isStaff ? 'Submit for approval' : editing ? 'Save changes' : 'Save draft'}
             </button>
           )}
           {step < 6 && (
@@ -711,6 +753,23 @@ export default function PropertyWizard({ seller = false }: { seller?: boolean })
           )}
         </div>
       </div>
+      {planFor && (
+        <PlanPicker
+          title={activePlan ? 'Upgrade to add this property' : 'Last step: choose your plan'}
+          sub={activePlan
+            ? `Your ${activePlan.planName} plan allows ${activePlan.maxListings} listing${activePlan.maxListings === 1 ? '' : 's'}, all in use. A bigger plan starts right away.`
+            : 'Your property details and photos are saved on this page. Pick a plan and pay securely; we send your listing for review straight after.'}
+          minListings={activePlan ? (subQ.data?.listingsUsed ?? 0) + 1 : 1}
+          onClose={() => setPlanFor(null)}
+          onPaid={async () => {
+            const status = planFor
+            setPlanFor(null)
+            await subQ.refetch()
+            toast.success('Payment successful', 'Sending your property for review…')
+            doSave(status)
+          }}
+        />
+      )}
     </div>
     </ApiBase.Provider>
   )

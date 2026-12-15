@@ -69,9 +69,11 @@ public class BillingService {
 
     @Transactional(readOnly = true)
     public Optional<Subscription> current(Long userId) {
+        // with several running plans (an upgrade bought mid-way), the biggest one counts
         Instant now = Instant.now();
-        return subs.findFirstByUserIdAndStatusAndStartsAtLessThanEqualAndEndsAtAfterOrderByEndsAtDesc(
-                userId, Subscription.Status.ACTIVE, now, now);
+        return subs.findByUserIdAndStatusAndStartsAtLessThanEqualAndEndsAtAfter(userId, Subscription.Status.ACTIVE, now, now)
+                .stream()
+                .max(java.util.Comparator.comparingInt(Subscription::getMaxListings).thenComparing(Subscription::getEndsAt));
     }
 
     @Transactional(readOnly = true)
@@ -174,11 +176,13 @@ public class BillingService {
         return o == null ? null : o.toString();
     }
 
-    /** Starts the plan once; a renewal starts when the current paid time ends. */
+    /** Starts the plan once. */
     private Subscription activate(Subscription s, String paymentId, String method) {
         if (s.getStatus() == Subscription.Status.ACTIVE || s.getStatus() == Subscription.Status.EXPIRED) return s;
         Instant now = Instant.now();
-        Instant start = subs.findFirstByUserIdAndStatusAndEndsAtAfterOrderByEndsAtDesc(s.getUserId(), Subscription.Status.ACTIVE, now)
+        // renewing the same plan adds time after it; a different plan (an upgrade) starts at once
+        Instant start = s.getPlanId() == null ? now
+                : subs.findFirstByUserIdAndPlanIdAndStatusAndEndsAtAfterOrderByEndsAtDesc(s.getUserId(), s.getPlanId(), Subscription.Status.ACTIVE, now)
                 .map(Subscription::getEndsAt).filter(e -> e.isAfter(now)).orElse(now);
         s.setStatus(Subscription.Status.ACTIVE);
         s.setPaymentId(paymentId);

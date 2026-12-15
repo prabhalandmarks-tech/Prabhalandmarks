@@ -20,7 +20,7 @@ import type { MySubscription, Plan } from '../lib/types'
 import { Modal } from '../components/ui'
 
 const STEPS = [
-  { icon: Crown, t: 'Choose a plan', d: 'Pick Bronze, Silver or Gold by how many properties you have.' },
+  { icon: Crown, t: 'Choose a plan', d: 'Pick Bronze, Silver or Gold by how many properties you have. Or add your property first and choose at the end.' },
   { icon: Lock, t: 'Pay securely', d: 'UPI, cards, net banking or wallets through Razorpay.' },
   { icon: Camera, t: 'Add your property', d: 'Details, location and photos. Our editor makes photos shine.' },
   { icon: ClipboardCheck, t: 'We review and publish', d: 'Our team checks it and puts it live, usually within hours.' },
@@ -29,6 +29,7 @@ const STEPS = [
 const FAQ = [
   { q: 'Who can list a property?', a: 'Owners, builders and agents with a Prabha Landmarks account. Sign in with your mobile number, choose a plan and add your property from My account → My listings.' },
   { q: 'How soon does my listing go live?', a: 'Every listing is checked by our team for genuine details and good photos. Most are live within a few hours on working days.' },
+  { q: 'Do I pay before or after adding my property?', a: 'Either. Buy a plan here first, or start adding your property right away (details and photos) and choose a plan at the last step. Nothing is charged until you pay in the Razorpay window.' },
   { q: 'What happens when my plan ends?', a: 'Your listings are taken off the website but kept safe. Renew any time and they go back online straight away. Renewing early adds the new time after your current plan.' },
   { q: 'Can I edit or remove my listing?', a: 'Yes. Edit details and photos any time (changes are reviewed before they show), mark it sold or rented out, or delete it.' },
   { q: 'How do I pay? Is it safe?', a: 'Payments are handled by Razorpay, a RBI-licensed payment gateway. We never see or store your card or UPI details. You get a receipt by email.' },
@@ -72,6 +73,9 @@ export default function Pricing() {
             <span className="flex items-center gap-2"><Wallet className="h-4 w-4 text-gold-400" /> UPI · Cards · Net banking</span>
             <span className="flex items-center gap-2"><BadgeCheck className="h-4 w-4 text-gold-400" /> Every listing reviewed</span>
           </div>
+          <Link to="/account/listings/new" className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+            <Camera className="h-4 w-4 text-gold-400" /> Or add your property first, and pay at the last step
+          </Link>
         </div>
       </section>
 
@@ -79,7 +83,7 @@ export default function Pricing() {
       <section className="container-x relative -mt-28">
         {current && (
           <div className="mx-auto mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm text-emerald-900 shadow-card">
-            <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Your <b>{current.planName}</b> plan is active until {formatDate(current.endsAt)}. Buying again adds time after it.</span>
+            <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Your <b>{current.planName}</b> plan is active until {formatDate(current.endsAt)}. Renewing the same plan adds time; a bigger plan starts right away.</span>
             <Link to="/account?tab=listings" className="font-semibold underline">My listings</Link>
           </div>
         )}

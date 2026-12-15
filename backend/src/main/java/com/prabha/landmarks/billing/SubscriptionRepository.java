@@ -20,12 +20,13 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     Optional<Subscription> findByOrderId(String orderId);
 
-    /** The plan that is running now (the one ending last, when renewals are stacked). */
-    Optional<Subscription> findFirstByUserIdAndStatusAndStartsAtLessThanEqualAndEndsAtAfterOrderByEndsAtDesc(
+    List<Subscription> findByUserIdAndStatusAndStartsAtLessThanEqualAndEndsAtAfter(
             Long userId, Subscription.Status status, Instant startedBefore, Instant endsAfter);
 
-    /** The latest end date of the owner's paid time, including renewals that start later. */
-    Optional<Subscription> findFirstByUserIdAndStatusAndEndsAtAfterOrderByEndsAtDesc(Long userId, Subscription.Status status, Instant after);
+    /** The latest end of the owner's paid time on one plan (for stacking renewals). */
+    Optional<Subscription> findFirstByUserIdAndPlanIdAndStatusAndEndsAtAfterOrderByEndsAtDesc(
+            Long userId, Long planId, Subscription.Status status, Instant after);
+
 
     List<Subscription> findByUserIdAndStatusInOrderByCreatedAtDesc(Long userId, Collection<Subscription.Status> statuses);
 

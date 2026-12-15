@@ -34,6 +34,10 @@ class OwnerPlansApiTest extends IntegrationTest {
     @Autowired PropertyRepository properties;
     @Autowired BillingService billing;
 
+    /** A 1x1 PNG. */
+    private static final byte[] PNG = java.util.Base64.getDecoder().decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
     @BeforeEach
     void gateway() throws Exception {
         when(razorpay.configured()).thenReturn(true);
@@ -84,16 +88,34 @@ class OwnerPlansApiTest extends IntegrationTest {
                 .andExpect(jsonPath("$.code").value("PLAN_LIMIT"));
         get("/api/me/seller/properties/" + id, newCustomerToken()).andExpect(status().isForbidden());
 
+        // photos can be uploaded before paying; a bigger plan bought mid-way starts at once
+        String fresh = newCustomerToken();
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/me/seller/uploads")
+                        .file(new org.springframework.mock.web.MockMultipartFile("files", "a.png", "image/png", PNG))
+                        .header("Authorization", "Bearer " + fresh))
+                .andExpect(status().isCreated());
+        String silver = read(get("/api/public/plans", null), "$.plans[?(@.name=='Silver')].id").replaceAll("[\\[\\]]", "");
+        String up = read(post("/api/me/subscription/checkout", "{\"planId\":" + silver + "}", owner).andExpect(status().isOk()), "$.orderId");
+        when(razorpay.validPayment(up, "pay_UP", "ok")).thenReturn(true);
+        post("/api/me/subscription/verify", "{\"orderId\":\"%s\",\"paymentId\":\"pay_UP\",\"signature\":\"ok\"}".formatted(up), owner)
+                .andExpect(status().isOk());
+        get("/api/me/subscription", owner).andExpect(jsonPath("$.active.planName").value("Silver"));
+        String second = read(post("/api/me/seller/properties", apartment("DRAFT", 1), owner).andExpect(status().isCreated()), "$.id");
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/me/seller/properties/" + second)
+                        .header("Authorization", "Bearer " + owner)).andExpect(status().isNoContent());
+
         String admin = adminToken();
         get("/api/admin/approvals", admin).andExpect(jsonPath("$[*].property.code", hasItem(code)));
         post("/api/admin/properties/" + id + "/approve", "{\"publish\":true}", admin).andExpect(status().isOk());
         get("/api/public/properties/" + code, null).andExpect(status().isOk());
 
         // plan runs out: listing leaves the website
-        var sub = subs.findByOrderId(order).orElseThrow();
-        sub.setStartsAt(Instant.now().minus(40, ChronoUnit.DAYS));
-        sub.setEndsAt(Instant.now().minus(1, ChronoUnit.HOURS));
-        subs.save(sub);
+        for (String o : new String[] {order, up}) {
+            var sub = subs.findByOrderId(o).orElseThrow();
+            sub.setStartsAt(Instant.now().minus(40, ChronoUnit.DAYS));
+            sub.setEndsAt(Instant.now().minus(1, ChronoUnit.HOURS));
+            subs.save(sub);
+        }
         billing.expire();
         assertThat(subs.findByOrderId(order).orElseThrow().getStatus().name()).isEqualTo("EXPIRED");
         assertThat(properties.findById(Long.valueOf(id)).orElseThrow().isPausedByPlan()).isTrue();

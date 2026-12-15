@@ -106,7 +106,7 @@ public class SellerController {
     @ResponseStatus(HttpStatus.CREATED)
     public List<UploadController.UploadResult> upload(@RequestParam("files") List<MultipartFile> files,
                                                       @AuthenticationPrincipal Jwt jwt) throws IOException {
-        billing.requirePlan(JwtService.userId(jwt), false);
+        // owners may add photos before choosing a plan; unused uploads are cleaned up after 48 hours
         return uploads.upload(files);
     }
 

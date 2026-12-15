@@ -18,7 +18,7 @@ declare global {
 }
 
 /** Buys a plan: sign in if needed, open Razorpay Checkout, then confirm the payment with our server. */
-export function useCheckout() {
+export function useCheckout(onPaid?: (s: Subscription) => void) {
   const { user, requireAuth } = useAuth()
   const toast = useToast()
   const qc = useQueryClient()
@@ -50,8 +50,9 @@ export function useCheckout() {
               method: 'POST',
               body: { orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature },
             })
-            qc.invalidateQueries({ queryKey: ['me', 'subscription'] })
-            setPaid(sub)
+            await qc.invalidateQueries({ queryKey: ['me', 'subscription'] })
+            if (onPaid) onPaid(sub)
+            else setPaid(sub)
           } catch (e) {
             toast.error('Payment received, confirmation pending', errorMessage(e))
           } finally {
